@@ -352,6 +352,11 @@ class TemplateService {
       }
     }
 
+    if (data.default_content_json !== undefined) {
+      template.set("default_content_json", data.default_content_json);
+      template.changed("default_content_json", true);
+    }
+
     await template.update(data);
     return template;
   }

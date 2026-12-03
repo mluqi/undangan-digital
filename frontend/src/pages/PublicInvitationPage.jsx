@@ -4,6 +4,7 @@ import { Spinner, Button } from '../components/ui';
 import { invitationService } from '../services/invitationService';
 import { rsvpService } from '../services/rsvpService';
 import { getTemplateComponent } from '../components/invitation/templateRegistry';
+import { InvitationMotionProvider } from '../components/invitation/MotionConfigContext';
 import { useToast } from '../components/ui/Toast';
 
 export const PublicInvitationPage = ({ slug }) => {
@@ -292,13 +293,15 @@ export const PublicInvitationPage = ({ slug }) => {
   const TemplateComponent = getTemplateComponent(templateCode, invitation);
 
   return (
-    <div className="min-h-screen w-full bg-stone-950 flex justify-center md:block lg:block overflow-x-hidden">
-      <TemplateComponent
-        invitation={invitation}
-        guest={guest}
-        rsvps={rsvpsList}
-        onSubmitRsvp={handleRsvpSubmit}
-      />
-    </div>
+    <InvitationMotionProvider invitation={invitation}>
+      <div className="min-h-screen w-full bg-stone-950 flex justify-center md:block lg:block overflow-x-hidden">
+        <TemplateComponent
+          invitation={invitation}
+          guest={guest}
+          rsvps={rsvpsList}
+          onSubmitRsvp={handleRsvpSubmit}
+        />
+      </div>
+    </InvitationMotionProvider>
   );
 };

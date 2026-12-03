@@ -15,6 +15,7 @@ import {
 import { DesktopSidePanel } from '../DesktopSidePanel';
 import { MusicVinylPlayer } from '../MusicVinylPlayer';
 import { Reveal } from '../Reveal';
+import { MotionSection } from '../MotionConfigContext';
 import { useInvitationData } from '../useInvitationData';
 
 const ENVELOPE_IMAGE = '/images/burgundy-gala/envelope-closed.png';
@@ -409,6 +410,7 @@ export const BurgundyGalaTheme = (props) => {
           }`}
         >
           {/* SECTION 1: INFORMASI ACARA UTAMA (HERO) */}
+          <MotionSection name="hero">
           <section className="relative px-6 pt-14 pb-12 text-center space-y-6">
             {/* Top Subtle Gold Hairline */}
             <div className="flex items-center justify-center gap-3">
@@ -448,8 +450,10 @@ export const BurgundyGalaTheme = (props) => {
               </p>
             </Reveal>
           </section>
+          </MotionSection>
 
           {/* SECTION 2: DETAIL JADWAL ACARA */}
+          <MotionSection name="events">
           <section className="relative px-6 py-12 text-center space-y-7 bg-[#24050E]/75 border-y border-[#D4AF6A]/20">
             {/* Primary Event Card */}
             <Reveal
@@ -551,15 +555,17 @@ export const BurgundyGalaTheme = (props) => {
                   className="btn-sheen inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] shadow-[0_14px_34px_rgba(0,0,0,0.45)] transition-transform hover:scale-[1.03] active:scale-95 cursor-pointer bg-gradient-to-r from-[#C89B4B] via-[#E8C984] to-[#C89B4B] text-[#2B0610]"
                 >
                   <QrCode className="w-4 h-4" />
-                  <span>Tampilkan QR Check-In</span>
-                </button>
-              </Reveal>
-            )}
-          </section>
+                    <span>Tampilkan QR Check-In</span>
+                  </button>
+                </Reveal>
+              )}
+            </section>
+          </MotionSection>
 
           {/* ============================================================ */}
           {/* SECTION 3: SEAT PLAN / DENAH TEMPAT DUDUK (SLIDE BAWAH)      */}
           {/* ============================================================ */}
+          <MotionSection name="events">
           <section
             aria-label="Seat Plan & Denah Tempat Duduk"
             className="relative px-6 py-14 text-center space-y-6"
@@ -617,6 +623,7 @@ export const BurgundyGalaTheme = (props) => {
               </div>
             </Reveal>
           </section>
+          </MotionSection>
         </div>
 
         {/* Seat Plan Full-Screen Zoom Lightbox */}

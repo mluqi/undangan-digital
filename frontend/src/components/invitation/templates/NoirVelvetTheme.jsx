@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Calendar,
   MapPin,
@@ -19,6 +19,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { GalleryLightbox } from '../GalleryLightbox';
 import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { useInvitationData, formatRsvpDate } from '../useInvitationData';
+import { useScrollMotion } from '../useScrollMotion';
 
 const InstagramIcon = ({ className = 'w-3.5 h-3.5' }) => (
   <svg
@@ -152,6 +153,9 @@ export const NoirVelvetTheme = ({
     onSubmitRsvp,
     defaultOpened,
   });
+
+  const motionRef = useRef(null);
+  useScrollMotion(motionRef, d.isOpened);
 
   const [selectedEvents, setSelectedEvents] = useState(['akad', 'resepsi']);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
@@ -360,6 +364,7 @@ export const NoirVelvetTheme = ({
           2. RIGHT / MOBILE INVITATION COLUMN (430px Desktop)
          ===================================================================== */}
       <main
+        ref={motionRef}
         className={`relative w-full ${
           isModalView ? 'max-w-[430px] mx-auto' : 'lg:ml-auto lg:w-[430px]'
         } min-h-screen bg-[#0D0A09] text-[#F6EFE8] overflow-hidden shadow-[0_0_90px_rgba(0,0,0,0.95)] lg:border-l lg:border-[#E6D2BE]/15`}

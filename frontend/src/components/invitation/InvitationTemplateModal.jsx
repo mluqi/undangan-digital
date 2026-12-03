@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, Smartphone, Maximize2, Minimize2 } from 'lucide-react';
 import { getTemplateComponent } from './templateRegistry';
+import { InvitationMotionProvider } from './MotionConfigContext';
 
 export const InvitationTemplateModal = ({
   isOpen,
@@ -9,6 +10,7 @@ export const InvitationTemplateModal = ({
   guest,
 }) => {
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const scrollRootRef = useRef(null);
 
   if (!isOpen || !invitation) return null;
 
@@ -71,14 +73,19 @@ export const InvitationTemplateModal = ({
         </div>
 
         {/* Modal Body: Dynamic Template View */}
-        <div className="flex-1 overflow-y-auto bg-stone-900">
-          <TemplateComponent
+        <div ref={scrollRootRef} className="flex-1 overflow-y-auto bg-stone-900">
+          <InvitationMotionProvider
             invitation={invitation}
-            guest={guest}
-            rsvps={invitation.rsvps || []}
-            isModalView={true}
-            onClose={onClose}
-          />
+            scrollRootRef={scrollRootRef}
+          >
+            <TemplateComponent
+              invitation={invitation}
+              guest={guest}
+              rsvps={invitation.rsvps || []}
+              isModalView={true}
+              onClose={onClose}
+            />
+          </InvitationMotionProvider>
         </div>
       </div>
     </div>

@@ -27,6 +27,13 @@ import {
 import { InvitationTemplateModal } from '../components/invitation/InvitationTemplateModal';
 import { getTemplateComponent } from '../components/invitation/templateRegistry';
 import {
+  InvitationMotionProvider,
+  MOTION_DIRECTION_OPTIONS,
+  MOTION_DURATION_OPTIONS,
+  MOTION_SECTION_COMPONENTS,
+  MOTION_SECTION_PRESET_ALTERNATING,
+} from '../components/invitation/MotionConfigContext';
+import {
   Palette as BuilderPaletteIcon,
   Sparkles as BuilderSparklesIcon,
   Image as BuilderImageIcon,
@@ -530,6 +537,7 @@ export const TemplatesPage = () => {
   const modalMusicRef = useRef(null);
   const modalSeatPlanRef = useRef(null);
   const modalDefaultGalleryRef = useRef(null);
+  const previewScrollRef = useRef(null);
 
   // Landing Page CMS states
   const [cmsConfig, setCmsConfig] = useState({
@@ -1190,6 +1198,26 @@ export const TemplatesPage = () => {
     }
   };
 
+  const triggerMotionPreview = (targetSectionKey = null) => {
+    setPreviewIsOpened(true);
+    setPreviewRenderKey((k) => k + 1);
+    if (typeof window !== 'undefined') {
+      setTimeout(() => {
+        const container = previewScrollRef.current;
+        if (!container) return;
+        if (targetSectionKey) {
+          const el = container.querySelector(`[data-motion-section="${targetSectionKey}"]`);
+          const section = el?.closest?.('section, footer') || el;
+          if (section && typeof section.scrollIntoView === 'function') {
+            section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+        }
+        container.scrollTop = 0;
+      }, 140);
+    }
+  };
+
   const handleCloseBuilder = () => {
     document.querySelectorAll('audio').forEach((el) => {
       try {
@@ -1376,6 +1404,18 @@ export const TemplatesPage = () => {
     // Bersihkan key kosong di default_content_json
     const cleanedDefaults = {};
     Object.entries(defaultContent || {}).forEach(([k, v]) => {
+      if (k === 'motionSections' && v && typeof v === 'object' && !Array.isArray(v)) {
+        const cleanedSections = {};
+        Object.entries(v).forEach(([sk, sv]) => {
+          if (sv && String(sv).trim() !== '') {
+            cleanedSections[sk] = sv;
+          }
+        });
+        if (Object.keys(cleanedSections).length > 0) {
+          cleanedDefaults.motionSections = cleanedSections;
+        }
+        return;
+      }
       if (v !== undefined && v !== null && String(v).trim() !== '') {
         cleanedDefaults[k] = v;
       }
@@ -2378,6 +2418,7 @@ export const TemplatesPage = () => {
                     (tab) =>
                       isCustomBuilderActive ||
                       tab.id === 'general' ||
+                      tab.id === 'animations' ||
                       tab.id === 'sections' ||
                       tab.id === 'media'
                   ).map((tab) => {
@@ -2404,8 +2445,8 @@ export const TemplatesPage = () => {
                 {!isCustomBuilderActive && (
                   <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center justify-between gap-2">
                     <span>
-                      Engine memakai kerangka JSX bawaan. Pilih{' '}
-                      <strong>Custom Dynamic Builder</strong> di tab Info &amp; Kerangka untuk membuka kustomisasi warna, PNG &amp; animasi.
+                      Engine memakai kerangka JSX bawaan. Anda tetap dapat mengatur arah <strong>Animasi Motion</strong> &amp; fitur tema, atau pilih{' '}
+                      <strong>Custom Dynamic Builder</strong> di tab Info &amp; Kerangka untuk membuka kustomisasi warna &amp; PNG.
                     </span>
                   </div>
                 )}
@@ -2995,100 +3036,280 @@ export const TemplatesPage = () => {
                 )}
 
                 {/* TAB 3: ANIMASI & PARTIKEL */}
-                {isCustomBuilderActive && studioTab === 'animations' && (
-                  <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-3">
-                    <Select
-                      label="Efek Transisi Pembukaan Cover"
-                      options={CUSTOM_COVER_TRANSITIONS}
-                      value={currentCustomTheme.animations.coverTransition}
-                      onChange={(val) =>
-                        updateCustomThemeSection('animations', {
-                          coverTransition: val,
-                        })
-                      }
-                    />
+                {studioTab === 'animations' && (
+                  <div className="space-y-3">
+                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-3">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-800">
+                            Arah Animasi Motion (Framer Motion — Semua Tema)
+                          </span>
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Semua Tema
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                          Tentukan arah masuk elemen undangan saat tamu melakukan scroll (dari bawah, atas, kiri, kanan, atau bawaan tema).
+                        </p>
+                      </div>
 
-                    <Select
-                      label="Partikel Melayang di Layar"
-                      options={CUSTOM_PARTICLE_OPTIONS}
-                      value={currentCustomTheme.animations.particleType}
-                      onChange={(val) =>
-                        updateCustomThemeSection('animations', {
-                          particleType: val,
-                        })
-                      }
-                    />
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {MOTION_DIRECTION_OPTIONS.map((opt) => {
+                          const currentDir = defaultContent.motionDirection || 'default';
+                          const isSelected = currentDir === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setDefaultContent((prev) => ({
+                                  ...prev,
+                                  motionDirection: opt.value,
+                                }));
+                                triggerMotionPreview();
+                              }}
+                              className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold border text-left transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50'
+                              }`}
+                            >
+                              {opt.shortLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
 
-                    {currentCustomTheme.animations.particleType !== 'none' && (
-                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-                        <span className="block text-xs font-semibold text-slate-700">
-                          Warna Partikel Melayang
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="color"
-                            value={
-                              currentCustomTheme.animations.particleColor ||
-                              '#eab8c2'
-                            }
-                            onChange={(e) =>
-                              updateCustomThemeSection('animations', {
-                                particleColor: e.target.value,
-                              })
-                            }
-                            className="w-8 h-8 rounded cursor-pointer border border-slate-300 p-0 shrink-0"
-                          />
-                          <input
-                            type="text"
-                            value={
-                              currentCustomTheme.animations.particleColor ||
-                              '#eab8c2'
-                            }
-                            onChange={(e) =>
-                              updateCustomThemeSection('animations', {
-                                particleColor: e.target.value,
-                              })
-                            }
-                            className="flex-1 text-xs font-mono px-2 py-1.5 rounded border border-slate-200 bg-white text-slate-700"
-                          />
+                      <Select
+                        label="Kecepatan Transisi Motion"
+                        options={[
+                          { value: '', label: 'Default Tema (0.85 detik)' },
+                          ...MOTION_DURATION_OPTIONS,
+                        ]}
+                        value={
+                          defaultContent.motionDuration !== undefined &&
+                          defaultContent.motionDuration !== null
+                            ? String(defaultContent.motionDuration)
+                            : ''
+                        }
+                        onChange={(val) => {
+                          setDefaultContent((prev) => ({
+                            ...prev,
+                            motionDuration: val ? Number(val) : '',
+                          }));
+                          triggerMotionPreview();
+                        }}
+                      />
+                    </div>
+
+                    {/* Arah Animasi Per Komponen / Seksi */}
+                    <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="block text-xs font-bold text-slate-800">
+                            Atur Arah Per Komponen / Seksi
+                          </span>
+                          <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                            Pilih arah khusus tiap bagian undangan. <strong>Global</strong> mengikuti arah utama di atas.
+                          </p>
                         </div>
                       </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDefaultContent((prev) => ({
+                              ...prev,
+                              motionSections: { ...MOTION_SECTION_PRESET_ALTERNATING },
+                            }));
+                            triggerMotionPreview('couple');
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer"
+                        >
+                          Variasi Kiri-Kanan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDefaultContent((prev) => {
+                              const next = { ...prev };
+                              delete next.motionSections;
+                              return next;
+                            });
+                            triggerMotionPreview();
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                        >
+                          Reset ke Global
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {MOTION_SECTION_COMPONENTS.map((comp) => {
+                          const currentVal = defaultContent.motionSections?.[comp.key] || '';
+                          return (
+                            <div
+                              key={comp.key}
+                              className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold text-slate-800">
+                                  {comp.label}
+                                </span>
+                                {currentVal && (
+                                  <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">
+                                    Custom
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {[
+                                  { id: '', label: 'Global' },
+                                  { id: 'up', label: '↑' },
+                                  { id: 'down', label: '↓' },
+                                  { id: 'left', label: '→ Kiri' },
+                                  { id: 'right', label: '← Kanan' },
+                                  { id: 'none', label: 'Fade' },
+                                ].map((opt) => {
+                                  const active = currentVal === opt.id;
+                                  return (
+                                    <button
+                                      key={opt.id || 'global'}
+                                      type="button"
+                                      onClick={() => {
+                                        setDefaultContent((prev) => {
+                                          const nextSections = {
+                                            ...(prev.motionSections || {}),
+                                          };
+                                          if (!opt.id) {
+                                            delete nextSections[comp.key];
+                                          } else {
+                                            nextSections[comp.key] = opt.id;
+                                          }
+                                          return {
+                                            ...prev,
+                                            motionSections: nextSections,
+                                          };
+                                        });
+                                        triggerMotionPreview(comp.key);
+                                      }}
+                                      className={`px-2 py-1 rounded text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                        active
+                                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                                          : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                                      }`}
+                                    >
+                                      {opt.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {isCustomBuilderActive && (
+                      <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-3">
+                        <p className="text-[11px] font-bold text-slate-700">
+                          Efek Khusus Custom Dynamic Builder
+                        </p>
+                        <Select
+                          label="Efek Transisi Pembukaan Cover"
+                          options={CUSTOM_COVER_TRANSITIONS}
+                          value={currentCustomTheme.animations.coverTransition}
+                          onChange={(val) =>
+                            updateCustomThemeSection('animations', {
+                              coverTransition: val,
+                            })
+                          }
+                        />
+
+                        <Select
+                          label="Partikel Melayang di Layar"
+                          options={CUSTOM_PARTICLE_OPTIONS}
+                          value={currentCustomTheme.animations.particleType}
+                          onChange={(val) =>
+                            updateCustomThemeSection('animations', {
+                              particleType: val,
+                            })
+                          }
+                        />
+
+                        {currentCustomTheme.animations.particleType !== 'none' && (
+                          <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                            <span className="block text-xs font-semibold text-slate-700">
+                              Warna Partikel Melayang
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="color"
+                                value={
+                                  currentCustomTheme.animations.particleColor ||
+                                  '#eab8c2'
+                                }
+                                onChange={(e) =>
+                                  updateCustomThemeSection('animations', {
+                                    particleColor: e.target.value,
+                                  })
+                                }
+                                className="w-8 h-8 rounded cursor-pointer border border-slate-300 p-0 shrink-0"
+                              />
+                              <input
+                                type="text"
+                                value={
+                                  currentCustomTheme.animations.particleColor ||
+                                  '#eab8c2'
+                                }
+                                onChange={(e) =>
+                                  updateCustomThemeSection('animations', {
+                                    particleColor: e.target.value,
+                                  })
+                                }
+                                className="flex-1 text-xs font-mono px-2 py-1.5 rounded border border-slate-200 bg-white text-slate-700"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        <Select
+                          label="Animasi Ornamen Bunga / Sudut PNG"
+                          options={CUSTOM_ORNAMENT_MOTIONS}
+                          value={currentCustomTheme.animations.ornamentMotion}
+                          onChange={(val) =>
+                            updateCustomThemeSection('animations', {
+                              ornamentMotion: val,
+                            })
+                          }
+                        />
+
+                        <Select
+                          label="Efek Muncul Seksi Saat Scroll"
+                          options={CUSTOM_SCROLL_REVEALS}
+                          value={currentCustomTheme.animations.scrollReveal}
+                          onChange={(val) =>
+                            updateCustomThemeSection('animations', {
+                              scrollReveal: val,
+                            })
+                          }
+                        />
+
+                        <Select
+                          label="Kecepatan Durasi Animasi Scroll"
+                          options={CUSTOM_REVEAL_DURATIONS}
+                          value={String(
+                            currentCustomTheme.animations.revealDuration || '850'
+                          )}
+                          onChange={(val) =>
+                            updateCustomThemeSection('animations', {
+                              revealDuration: val,
+                            })
+                          }
+                        />
+                      </div>
                     )}
-
-                    <Select
-                      label="Animasi Ornamen Bunga / Sudut PNG"
-                      options={CUSTOM_ORNAMENT_MOTIONS}
-                      value={currentCustomTheme.animations.ornamentMotion}
-                      onChange={(val) =>
-                        updateCustomThemeSection('animations', {
-                          ornamentMotion: val,
-                        })
-                      }
-                    />
-
-                    <Select
-                      label="Efek Muncul Seksi Saat Scroll"
-                      options={CUSTOM_SCROLL_REVEALS}
-                      value={currentCustomTheme.animations.scrollReveal}
-                      onChange={(val) =>
-                        updateCustomThemeSection('animations', {
-                          scrollReveal: val,
-                        })
-                      }
-                    />
-
-                    <Select
-                      label="Kecepatan Durasi Animasi Scroll"
-                      options={CUSTOM_REVEAL_DURATIONS}
-                      value={String(
-                        currentCustomTheme.animations.revealDuration || '850'
-                      )}
-                      onChange={(val) =>
-                        updateCustomThemeSection('animations', {
-                          revealDuration: val,
-                        })
-                      }
-                    />
                   </div>
                 )}
 
@@ -4087,20 +4308,28 @@ export const TemplatesPage = () => {
 
                 {/* Constrained Fixed-Position Viewport */}
                 <div className="builder-phone-viewport relative flex-1 w-full overflow-hidden bg-stone-950">
-                  <div className="builder-phone-scroll w-full h-full overflow-y-auto overflow-x-hidden">
+                  <div
+                    ref={previewScrollRef}
+                    className="builder-phone-scroll w-full h-full overflow-y-auto overflow-x-hidden"
+                  >
                     {LivePreviewComponent && liveDraftInvitation && (
-                      <LivePreviewComponent
-                        key={`${previewRenderKey}-${liveDraftInvitation.template_code}-${effectiveBaseLayout}`}
+                      <InvitationMotionProvider
                         invitation={liveDraftInvitation}
-                        guest={{
-                          name: 'Tamu Undangan Terhormat',
-                          category: 'VIP',
-                          pax: 2,
-                        }}
-                        rsvps={liveDraftInvitation.rsvps || []}
-                        isModalView={true}
-                        defaultOpened={previewIsOpened}
-                      />
+                        scrollRootRef={previewScrollRef}
+                      >
+                        <LivePreviewComponent
+                          key={`${previewRenderKey}-${liveDraftInvitation.template_code}-${effectiveBaseLayout}-${defaultContent.motionDirection || 'default'}-${defaultContent.motionDuration || ''}-${JSON.stringify(defaultContent.motionSections || {})}`}
+                          invitation={liveDraftInvitation}
+                          guest={{
+                            name: 'Tamu Undangan Terhormat',
+                            category: 'VIP',
+                            pax: 2,
+                          }}
+                          rsvps={liveDraftInvitation.rsvps || []}
+                          isModalView={true}
+                          defaultOpened={previewIsOpened}
+                        />
+                      </InvitationMotionProvider>
                     )}
                   </div>
                 </div>

@@ -496,6 +496,11 @@ export const useInvitationData = ({
 
   const openInvitation = () => {
     setIsOpened(true);
+    if (typeof window !== "undefined") {
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("invitation:opened"));
+      }, 120);
+    }
     const audio = audioInstanceRef.current;
     if (audio && audio.paused) {
       audio

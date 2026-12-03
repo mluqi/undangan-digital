@@ -14,6 +14,7 @@ import { Badge } from '../../ui';
 import { MusicVinylPlayer } from '../MusicVinylPlayer';
 import { GalleryLightbox } from '../GalleryLightbox';
 import { Reveal } from '../Reveal';
+import { MotionSection } from '../MotionConfigContext';
 import { useInvitationData, formatRsvpDate } from '../useInvitationData';
 import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { DesktopSidePanel } from '../DesktopSidePanel';
@@ -202,6 +203,7 @@ export const SundaneseTheme = (props) => {
       </div>
 
       {/* ===================== HERO ===================== */}
+      <MotionSection name="hero">
       <section className="relative" style={{ background: C.forest }}>
         <div className="relative h-[78vh] min-h-[480px]">
           <img src={d.photoCover} alt={d.displayTitle} className="absolute inset-0 w-full h-full object-cover" />
@@ -232,6 +234,8 @@ export const SundaneseTheme = (props) => {
       </section>
 
       {/* ===================== SALAM ===================== */}
+      </MotionSection>
+      <MotionSection name="hero">
       <section className="px-7 py-12 space-y-6 bg-leaf text-center">
         <Reveal>
           <p className="font-arabic text-3xl leading-loose" style={{ color: C.forest }}>
@@ -258,6 +262,8 @@ export const SundaneseTheme = (props) => {
       </section>
 
       {/* ===================== MEMPELAI / PROFIL (ZIGZAG) ===================== */}
+      </MotionSection>
+      <MotionSection name="couple">
       <section className="px-6 py-12 space-y-12" style={{ background: C.mist }}>
         <div className="space-y-1">
           <Eyebrow>{d.showSecondPerson !== false ? 'Yang Berbahagia' : d.person1Role || 'Profil Utama'}</Eyebrow>
@@ -321,6 +327,8 @@ export const SundaneseTheme = (props) => {
       </section>
 
       {/* ===================== ACARA (TAB) ===================== */}
+      </MotionSection>
+      <MotionSection name="events">
       <section className="relative" style={{ background: C.forest, color: C.bone }}>
         <Wave fill={C.mist} flip />
         <div className="px-6 pt-4 pb-14 space-y-8">
@@ -412,9 +420,11 @@ export const SundaneseTheme = (props) => {
         </div>
         <Wave fill={C.bone} />
       </section>
+      </MotionSection>
 
       {/* ===================== KISAH ===================== */}
       {d.loveStories.length > 0 && (
+        <MotionSection name="stories">
         <section className="px-6 py-12 space-y-8 bg-leaf">
           <div className="space-y-1">
             <Eyebrow>Cerita Kami</Eyebrow>
@@ -438,9 +448,11 @@ export const SundaneseTheme = (props) => {
             ))}
           </div>
         </section>
+        </MotionSection>
       )}
 
       {/* ===================== GALERI (STAGGER) ===================== */}
+      <MotionSection name="gallery">
       <section className="px-5 py-12 space-y-6" style={{ background: C.mist }}>
         <div className="text-center space-y-1">
           <Eyebrow>Galeri</Eyebrow>
@@ -467,6 +479,8 @@ export const SundaneseTheme = (props) => {
       </section>
 
       {/* ===================== TANDA KASIH ===================== */}
+      </MotionSection>
+      <MotionSection name="gift">
       <section className="px-6 py-12 space-y-6" style={{ background: C.sage }}>
         <div className="text-center space-y-2">
           <Eyebrow>Tanda Kasih</Eyebrow>
@@ -513,6 +527,8 @@ export const SundaneseTheme = (props) => {
 
 
       {/* ===================== BUKU TAMU ===================== */}
+      </MotionSection>
+      <MotionSection name="rsvp">
       <section className="px-6 py-12 space-y-6" style={{ background: C.mist }}>
         <div className="space-y-1">
           <Eyebrow>Doa &amp; Ucapan</Eyebrow>
@@ -614,6 +630,8 @@ export const SundaneseTheme = (props) => {
       </section>
 
       {/* ===================== PENUTUP ===================== */}
+      </MotionSection>
+      <MotionSection name="closing">
       <section className="relative" style={{ background: C.forest, color: C.bone }}>
         <Wave fill={C.mist} flip />
         <Bamboo className="absolute right-0 bottom-0 h-64 w-auto opacity-40" flip />
@@ -642,6 +660,7 @@ export const SundaneseTheme = (props) => {
           </Reveal>
         </div>
       </section>
+      </MotionSection>
 
       <GalleryLightbox
         photos={d.gallery}

@@ -13,6 +13,11 @@ let DEFAULT_CUSTOM_THEME;
 let CUSTOM_THEME_PRESETS;
 let getTemplateComponent;
 let ToastProvider;
+let DraperyPinkTheme;
+let InvitationMotionProvider;
+let resolveMotionConfig;
+let resolveSectionDirection;
+let getFramerMotionPreset;
 
 const renderTheme = (props = {}) => {
   const element = React.createElement(
@@ -99,6 +104,12 @@ describe('Custom Template Builder Suite', () => {
     const builderMod = await viteServer.ssrLoadModule(
       '/src/components/invitation/templates/CustomThemeBuilder.jsx'
     );
+    const draperyMod = await viteServer.ssrLoadModule(
+      '/src/components/invitation/templates/DraperyPinkTheme.jsx'
+    );
+    const motionMod = await viteServer.ssrLoadModule(
+      '/src/components/invitation/MotionConfigContext.jsx'
+    );
     const registryMod = await viteServer.ssrLoadModule(
       '/src/components/invitation/templateRegistry.js'
     );
@@ -107,6 +118,11 @@ describe('Custom Template Builder Suite', () => {
     CustomThemeBuilder = builderMod.CustomThemeBuilder;
     DEFAULT_CUSTOM_THEME = builderMod.DEFAULT_CUSTOM_THEME;
     CUSTOM_THEME_PRESETS = builderMod.CUSTOM_THEME_PRESETS;
+    DraperyPinkTheme = draperyMod.DraperyPinkTheme;
+    InvitationMotionProvider = motionMod.InvitationMotionProvider;
+    resolveMotionConfig = motionMod.resolveMotionConfig;
+    resolveSectionDirection = motionMod.resolveSectionDirection;
+    getFramerMotionPreset = motionMod.getFramerMotionPreset;
     getTemplateComponent = registryMod.getTemplateComponent;
     ToastProvider = toastMod.ToastProvider;
   });
@@ -789,6 +805,158 @@ describe('Custom Template Builder Suite', () => {
         defaultOpened: true,
       });
       assert.doesNotMatch(cleanEditorialHtml, /should-not-render\.jpg/);
+    });
+  });
+
+  describe('7. Framer Motion Direction & Duration Config', () => {
+    it('resolves direction priority (content_json > default_content_json) and builds directional presets', () => {
+      const fromTemplateOnly = resolveMotionConfig({
+        template: {
+          default_content_json: { motionDirection: 'right', motionDuration: 1.15 },
+        },
+        content_json: {},
+      });
+      assert.equal(fromTemplateOnly.direction, 'right');
+      assert.equal(fromTemplateOnly.duration, 1.15);
+      assert.equal(fromTemplateOnly.hasCustomDuration, true);
+
+      const overriddenByInvitation = resolveMotionConfig({
+        template: {
+          default_content_json: { motionDirection: 'right', motionDuration: 1.15 },
+        },
+        content_json: { motionDirection: 'left', motionDuration: 0.55 },
+      });
+      assert.equal(overriddenByInvitation.direction, 'left');
+      assert.equal(overriddenByInvitation.duration, 0.55);
+
+      assert.deepEqual(getFramerMotionPreset({ direction: 'left', distance: 64 }).initial, {
+        opacity: 0,
+        x: -77,
+      });
+      assert.deepEqual(getFramerMotionPreset({ direction: 'right', distance: 64 }).initial, {
+        opacity: 0,
+        x: 77,
+      });
+      assert.deepEqual(getFramerMotionPreset({ direction: 'down', distance: 64 }).initial, {
+        opacity: 0,
+        y: -64,
+      });
+      assert.deepEqual(getFramerMotionPreset({ direction: 'up', distance: 64 }).initial, {
+        opacity: 0,
+        y: 64,
+      });
+      assert.deepEqual(getFramerMotionPreset({ direction: 'none', distance: 44 }).initial, {
+        opacity: 0,
+      });
+    });
+
+    it('renders Framer Motion Reveal attributes across CustomThemeBuilder and built-in themes (DraperyPinkTheme)', () => {
+      for (const dir of ['left', 'right', 'up', 'down', 'none']) {
+        const customHtml = renderTheme({
+          invitation: makeInvitation({
+            contentOverrides: { motionDirection: dir },
+          }),
+          defaultOpened: true,
+        });
+        assert.match(customHtml, new RegExp(`data-motion-direction="${dir}"`));
+
+        const builtInInv = makeInvitation({
+          templateCode: 'drapery-pink',
+          baseLayout: 'drapery-pink',
+          contentOverrides: { motionDirection: dir },
+        });
+        const draperyHtml = ReactDOMServer.renderToStaticMarkup(
+          React.createElement(
+            ToastProvider,
+            null,
+            React.createElement(
+              InvitationMotionProvider,
+              { invitation: builtInInv },
+              React.createElement(DraperyPinkTheme, {
+                invitation: builtInInv,
+                defaultOpened: true,
+              })
+            )
+          )
+        );
+        assert.match(draperyHtml, new RegExp(`data-motion-direction="${dir}"`));
+      }
+    });
+
+    it('supports per-component motionSections direction overrides across themes', () => {
+      const cfg = resolveMotionConfig({
+        template: {
+          default_content_json: {
+            motionDirection: 'up',
+            motionSections: {
+              hero: 'down',
+              couple: 'left',
+              events: 'right',
+            },
+          },
+        },
+        content_json: {
+          motionSections: {
+            couple: 'right',
+            closing: 'none',
+          },
+        },
+      });
+
+      assert.equal(resolveSectionDirection(cfg, 'hero'), 'down');
+      assert.equal(resolveSectionDirection(cfg, 'couple'), 'right');
+      assert.equal(resolveSectionDirection(cfg, 'events'), 'right');
+      assert.equal(resolveSectionDirection(cfg, 'closing'), 'none');
+      assert.equal(resolveSectionDirection(cfg, 'gallery'), 'up');
+
+      const sectionOverrides = {
+        hero: 'down',
+        couple: 'left',
+        events: 'right',
+        gallery: 'up',
+        closing: 'none',
+      };
+
+      const customHtml = renderTheme({
+        invitation: makeInvitation({
+          contentOverrides: {
+            motionDirection: 'up',
+            motionSections: sectionOverrides,
+          },
+        }),
+        defaultOpened: true,
+      });
+      assert.match(customHtml, /data-motion-section="hero"[^>]*data-motion-direction="down"/);
+      assert.match(customHtml, /data-motion-section="couple"[^>]*data-motion-direction="left"/);
+      assert.match(customHtml, /data-motion-section="events"[^>]*data-motion-direction="right"/);
+      assert.match(customHtml, /data-motion-section="gallery"[^>]*data-motion-direction="up"/);
+      assert.match(customHtml, /data-motion-section="closing"[^>]*data-motion-direction="none"/);
+
+      const draperyInv = makeInvitation({
+        templateCode: 'drapery-pink',
+        baseLayout: 'drapery-pink',
+        contentOverrides: {
+          motionSections: sectionOverrides,
+        },
+      });
+      const draperyHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: draperyInv },
+            React.createElement(DraperyPinkTheme, {
+              invitation: draperyInv,
+              defaultOpened: true,
+            })
+          )
+        )
+      );
+      assert.match(draperyHtml, /data-motion-section="hero"[^>]*data-motion-direction="down"/);
+      assert.match(draperyHtml, /data-motion-section="couple"[^>]*data-motion-direction="left"/);
+      assert.match(draperyHtml, /data-motion-section="events"[^>]*data-motion-direction="right"/);
+      assert.match(draperyHtml, /data-motion-section="closing"[^>]*data-motion-direction="none"/);
     });
   });
 });

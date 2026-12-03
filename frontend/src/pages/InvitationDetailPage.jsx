@@ -64,6 +64,13 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { InvitationTemplateModal } from '../components/invitation/InvitationTemplateModal';
 import { getTemplateComponent } from '../components/invitation/templateRegistry';
+import {
+  InvitationMotionProvider,
+  MOTION_DIRECTION_OPTIONS,
+  MOTION_DURATION_OPTIONS,
+  MOTION_SECTION_COMPONENTS,
+  MOTION_SECTION_PRESET_ALTERNATING,
+} from '../components/invitation/MotionConfigContext';
 
 export const MUSIC_PRESETS = [
   {
@@ -95,6 +102,7 @@ export const InvitationDetailPage = ({
   const toast = useToast();
   const fileInputRef = useRef(null);
   const excelSettingsFileInputRef = useRef(null);
+  const previewScrollRef = useRef(null);
 
   // Core invitation state
   const [invitation, setInvitation] = useState(null);
@@ -218,6 +226,9 @@ export const InvitationDetailPage = ({
     judulDresscode: '',
     dresscodeText: '',
     dresscodeColors: ['#fdf9f6', '#a96d79', '#68333e'],
+    motionDirection: '',
+    motionDuration: '',
+    motionSections: {},
     giftConfirmText: '',
     giftWa1Name: '',
     giftWa1Phone: '',
@@ -521,6 +532,15 @@ export const InvitationDetailPage = ({
           Array.isArray(c.dresscodeColors) && c.dresscodeColors.length > 0
             ? c.dresscodeColors
             : ['#fdf9f6', '#a96d79', '#68333e'],
+        motionDirection: c.motionDirection || '',
+        motionDuration:
+          c.motionDuration !== undefined && c.motionDuration !== null
+            ? String(c.motionDuration)
+            : '',
+        motionSections:
+          c.motionSections && typeof c.motionSections === 'object' && !Array.isArray(c.motionSections)
+            ? c.motionSections
+            : {},
         giftConfirmText: c.giftConfirmText || '',
         giftWa1Name: c.giftWa1Name || '',
         giftWa1Phone: c.giftWa1Phone || '',
@@ -1263,6 +1283,17 @@ export const InvitationDetailPage = ({
           seatPlanImage: settingsForm.seatPlanImage || undefined,
           seatPlanTitle: settingsForm.seatPlanTitle || undefined,
           seatPlanCaption: settingsForm.seatPlanCaption || undefined,
+          motionDirection: settingsForm.motionDirection || undefined,
+          motionDuration: settingsForm.motionDuration
+            ? Number(settingsForm.motionDuration)
+            : undefined,
+          motionSections: (() => {
+            const clean = {};
+            Object.entries(settingsForm.motionSections || {}).forEach(([k, v]) => {
+              if (v && String(v).trim() !== '') clean[k] = v;
+            });
+            return Object.keys(clean).length > 0 ? clean : undefined;
+          })(),
           fotoPria: fotoPria || undefined,
           fotoWanita: fotoWanita || undefined,
           fotoCover: fotoCover || undefined,
@@ -2180,6 +2211,161 @@ export const InvitationDetailPage = ({
                     onChange={(val) => setSettingsForm({ ...settingsForm, lockGuestList: val })}
                     label={settingsForm.lockGuestList ? 'Terkunci' : 'Terbuka'}
                   />
+                </div>
+              </div>
+
+              {/* Pengaturan Arah & Kecepatan Animasi Framer Motion (Semua Tema) */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-50/70 via-violet-50/30 to-slate-50 border border-indigo-200/70 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-slate-900">
+                        Animasi Motion Undangan (Framer Motion)
+                      </h4>
+                      <Badge variant="primary" size="sm">
+                        Semua Tema
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-0.5 max-w-2xl leading-relaxed">
+                      Atur arah masuk animasi konten saat undangan di-scroll (dari kanan, kiri, atas, bawah, atau mengikuti pengaturan template).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSettingsForm({ ...settingsForm, motionDirection: '' })}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      !settingsForm.motionDirection
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                    }`}
+                  >
+                    Ikuti Template
+                  </button>
+                  {MOTION_DIRECTION_OPTIONS.map((opt) => {
+                    const active = settingsForm.motionDirection === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          setSettingsForm({ ...settingsForm, motionDirection: opt.value })
+                        }
+                        className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                        }`}
+                      >
+                        {opt.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="max-w-xs">
+                  <Select
+                    label="Kecepatan Durasi Animasi"
+                    options={[
+                      { value: '', label: 'Ikuti Bawaan Template' },
+                      ...MOTION_DURATION_OPTIONS,
+                    ]}
+                    value={settingsForm.motionDuration || ''}
+                    onChange={(val) =>
+                      setSettingsForm({ ...settingsForm, motionDuration: val })
+                    }
+                  />
+                </div>
+
+                <div className="pt-3 border-t border-indigo-200/70 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-slate-800">
+                        Atur Arah Per Komponen / Seksi (Opsional)
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        Setiap komponen bisa punya arah masuk berbeda. Pilihan <strong>Global</strong> mengikuti pengaturan utama di atas.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSettingsForm({
+                            ...settingsForm,
+                            motionSections: { ...MOTION_SECTION_PRESET_ALTERNATING },
+                          })
+                        }
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer"
+                      >
+                        Variasi Kiri-Kanan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSettingsForm({
+                            ...settingsForm,
+                            motionSections: {},
+                          })
+                        }
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition-colors cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {MOTION_SECTION_COMPONENTS.map((comp) => {
+                      const val = settingsForm.motionSections?.[comp.key] || '';
+                      return (
+                        <div
+                          key={comp.key}
+                          className="p-2.5 rounded-xl bg-white/90 border border-slate-200 flex flex-col gap-1.5"
+                        >
+                          <div>
+                            <p className="text-xs font-bold text-slate-800">{comp.label}</p>
+                            <p className="text-[10px] text-slate-500">{comp.desc}</p>
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {[
+                              { id: '', label: 'Global' },
+                              { id: 'up', label: '↑ Bawah' },
+                              { id: 'down', label: '↓ Atas' },
+                              { id: 'left', label: '→ Kiri' },
+                              { id: 'right', label: '← Kanan' },
+                              { id: 'none', label: 'Fade' },
+                            ].map((dirOpt) => {
+                              const active = val === dirOpt.id;
+                              return (
+                                <button
+                                  key={dirOpt.id || 'global'}
+                                  type="button"
+                                  onClick={() =>
+                                    setSettingsForm((prev) => {
+                                      const next = { ...(prev.motionSections || {}) };
+                                      if (!dirOpt.id) delete next[comp.key];
+                                      else next[comp.key] = dirOpt.id;
+                                      return { ...prev, motionSections: next };
+                                    })
+                                  }
+                                  className={`px-2 py-1 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                    active
+                                      ? 'bg-indigo-600 text-white border-indigo-600'
+                                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-300'
+                                  }`}
+                                >
+                                  {dirOpt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -3863,95 +4049,115 @@ export const InvitationDetailPage = ({
               template: selectedTemplate || invitation?.template,
             });
 
+            const previewInvitationData = {
+              ...invitation,
+              template: selectedTemplate || invitation?.template,
+              content_json: {
+                ...(invitation?.content_json || {}),
+                eventType: settingsForm.eventType || 'wedding',
+                showSecondEvent: Boolean(settingsForm.showSecondEvent),
+                showQrCheckin: Boolean(settingsForm.showQrCheckin),
+                showQr: Boolean(settingsForm.showQrCheckin),
+                lockGuestList: Boolean(settingsForm.lockGuestList),
+                showDonation: Boolean(settingsForm.showDonation),
+                showGift: Boolean(settingsForm.showGift),
+                rekening: bankAccounts,
+                penerimaKado: settingsForm.penerimaKado,
+                alamatKado: settingsForm.alamatKado,
+                mempelaiPria: settingsForm.mempelaiPria,
+                panggilanPria: settingsForm.panggilanPria,
+                anakKePria: settingsForm.anakKePria || undefined,
+                instagramPria: settingsForm.instagramPria || undefined,
+                ayahPria: settingsForm.ayahPria,
+                ibuPria: settingsForm.ibuPria,
+                mempelaiWanita: settingsForm.mempelaiWanita,
+                panggilanWanita: settingsForm.panggilanWanita,
+                anakKeWanita: settingsForm.anakKeWanita || undefined,
+                instagramWanita: settingsForm.instagramWanita || undefined,
+                ayahWanita: settingsForm.ayahWanita,
+                ibuWanita: settingsForm.ibuWanita,
+                ayat: settingsForm.ayat,
+                salamPembuka: settingsForm.salamPembuka || undefined,
+                kutipanPembuka: settingsForm.kutipanPembuka || undefined,
+                teksPenutup: settingsForm.teksPenutup,
+                salamPenutup: settingsForm.salamPenutup,
+                akad: {
+                  judul: settingsForm.akadJudul || undefined,
+                  tanggal: settingsForm.akadTanggal,
+                  waktu: settingsForm.akadWaktu,
+                  lokasi: settingsForm.akadLokasi,
+                  alamat: settingsForm.akadAlamat,
+                  mapUrl: settingsForm.akadMapUrl,
+                },
+                resepsi: {
+                  judul: settingsForm.resepsiJudul || undefined,
+                  tanggal: settingsForm.resepsiTanggal,
+                  waktu: settingsForm.resepsiWaktu,
+                  lokasi: settingsForm.resepsiLokasi,
+                  alamat: settingsForm.resepsiAlamat,
+                  mapUrl: settingsForm.resepsiMapUrl,
+                },
+                judulPembuka: settingsForm.judulPembuka || undefined,
+                judulCountdown: settingsForm.judulCountdown || undefined,
+                judulGaleri: settingsForm.judulGaleri || undefined,
+                judulKisah: settingsForm.judulKisah || undefined,
+                judulKado: settingsForm.judulKado || undefined,
+                subjudulKado: settingsForm.subjudulKado || undefined,
+                judulRsvp: settingsForm.judulRsvp || undefined,
+                subjudulRsvp: settingsForm.subjudulRsvp || undefined,
+                judulPenutup: settingsForm.judulPenutup || undefined,
+                subjudulPenutup: settingsForm.subjudulPenutup || undefined,
+                tandaTanganPenutup: settingsForm.tandaTanganPenutup || undefined,
+                footerText: settingsForm.footerText || undefined,
+                kisah: loveStories,
+                galeri: galleryPhotos,
+                musicUrl: musicUrl,
+                musicTitle: musicTitle,
+                fotoCover: fotoCover,
+                fotoWhatsapp: fotoWhatsapp || fotoCover,
+                fotoPria: fotoPria,
+                fotoWanita: fotoWanita,
+                showDresscode: settingsForm.showDresscode,
+                judulDresscode: settingsForm.judulDresscode,
+                dresscodeText: settingsForm.dresscodeText,
+                dresscodeColors: settingsForm.dresscodeColors,
+                giftConfirmText: settingsForm.giftConfirmText,
+                giftWa1Name: settingsForm.giftWa1Name,
+                giftWa1Phone: settingsForm.giftWa1Phone,
+                giftWa2Name: settingsForm.giftWa2Name,
+                giftWa2Phone: settingsForm.giftWa2Phone,
+                seatPlanImage: settingsForm.seatPlanImage || undefined,
+                seatPlanTitle: settingsForm.seatPlanTitle || undefined,
+                seatPlanCaption: settingsForm.seatPlanCaption || undefined,
+                motionDirection: settingsForm.motionDirection || undefined,
+                motionDuration: settingsForm.motionDuration
+                  ? Number(settingsForm.motionDuration)
+                  : undefined,
+                motionSections:
+                  settingsForm.motionSections &&
+                  Object.keys(settingsForm.motionSections).length > 0
+                    ? settingsForm.motionSections
+                    : undefined,
+              },
+            };
+
             return (
               <div className="flex justify-center">
-                <div className="max-w-md w-full bg-stone-900 rounded-3xl shadow-2xl border-4 border-slate-800 overflow-hidden text-stone-100 max-h-[85vh] overflow-y-auto">
-                  <TemplatePreviewComponent
-                    invitation={{
-                      ...invitation,
-                      template: selectedTemplate || invitation?.template,
-                      content_json: {
-                        ...(invitation?.content_json || {}),
-                        eventType: settingsForm.eventType || 'wedding',
-                        showSecondEvent: Boolean(settingsForm.showSecondEvent),
-                        showQrCheckin: Boolean(settingsForm.showQrCheckin),
-                        showQr: Boolean(settingsForm.showQrCheckin),
-                        lockGuestList: Boolean(settingsForm.lockGuestList),
-                        showDonation: Boolean(settingsForm.showDonation),
-                        showGift: Boolean(settingsForm.showGift),
-                        rekening: bankAccounts,
-                        penerimaKado: settingsForm.penerimaKado,
-                        alamatKado: settingsForm.alamatKado,
-                        mempelaiPria: settingsForm.mempelaiPria,
-                        panggilanPria: settingsForm.panggilanPria,
-                        anakKePria: settingsForm.anakKePria || undefined,
-                        instagramPria: settingsForm.instagramPria || undefined,
-                        ayahPria: settingsForm.ayahPria,
-                        ibuPria: settingsForm.ibuPria,
-                        mempelaiWanita: settingsForm.mempelaiWanita,
-                        panggilanWanita: settingsForm.panggilanWanita,
-                        anakKeWanita: settingsForm.anakKeWanita || undefined,
-                        instagramWanita: settingsForm.instagramWanita || undefined,
-                        ayahWanita: settingsForm.ayahWanita,
-                        ibuWanita: settingsForm.ibuWanita,
-                        ayat: settingsForm.ayat,
-                        salamPembuka: settingsForm.salamPembuka || undefined,
-                        kutipanPembuka: settingsForm.kutipanPembuka || undefined,
-                        teksPenutup: settingsForm.teksPenutup,
-                        salamPenutup: settingsForm.salamPenutup,
-                        akad: {
-                          judul: settingsForm.akadJudul || undefined,
-                          tanggal: settingsForm.akadTanggal,
-                          waktu: settingsForm.akadWaktu,
-                          lokasi: settingsForm.akadLokasi,
-                          alamat: settingsForm.akadAlamat,
-                          mapUrl: settingsForm.akadMapUrl,
-                        },
-                        resepsi: {
-                          judul: settingsForm.resepsiJudul || undefined,
-                          tanggal: settingsForm.resepsiTanggal,
-                          waktu: settingsForm.resepsiWaktu,
-                          lokasi: settingsForm.resepsiLokasi,
-                          alamat: settingsForm.resepsiAlamat,
-                          mapUrl: settingsForm.resepsiMapUrl,
-                        },
-                        judulPembuka: settingsForm.judulPembuka || undefined,
-                        judulCountdown: settingsForm.judulCountdown || undefined,
-                        judulGaleri: settingsForm.judulGaleri || undefined,
-                        judulKisah: settingsForm.judulKisah || undefined,
-                        judulKado: settingsForm.judulKado || undefined,
-                        subjudulKado: settingsForm.subjudulKado || undefined,
-                        judulRsvp: settingsForm.judulRsvp || undefined,
-                        subjudulRsvp: settingsForm.subjudulRsvp || undefined,
-                        judulPenutup: settingsForm.judulPenutup || undefined,
-                        subjudulPenutup: settingsForm.subjudulPenutup || undefined,
-                        tandaTanganPenutup: settingsForm.tandaTanganPenutup || undefined,
-                        footerText: settingsForm.footerText || undefined,
-                        kisah: loveStories,
-                        galeri: galleryPhotos,
-                        musicUrl: musicUrl,
-                        musicTitle: musicTitle,
-                        fotoCover: fotoCover,
-                        fotoWhatsapp: fotoWhatsapp || fotoCover,
-                        fotoPria: fotoPria,
-                        fotoWanita: fotoWanita,
-                        showDresscode: settingsForm.showDresscode,
-                        judulDresscode: settingsForm.judulDresscode,
-                        dresscodeText: settingsForm.dresscodeText,
-                        dresscodeColors: settingsForm.dresscodeColors,
-                        giftConfirmText: settingsForm.giftConfirmText,
-                        giftWa1Name: settingsForm.giftWa1Name,
-                        giftWa1Phone: settingsForm.giftWa1Phone,
-                        giftWa2Name: settingsForm.giftWa2Name,
-                        giftWa2Phone: settingsForm.giftWa2Phone,
-                        seatPlanImage: settingsForm.seatPlanImage || undefined,
-                        seatPlanTitle: settingsForm.seatPlanTitle || undefined,
-                        seatPlanCaption: settingsForm.seatPlanCaption || undefined,
-                      },
-                    }}
-                    guest={selectedGuestForPreview}
-                    rsvps={rsvps}
-                  />
+                <div
+                  ref={previewScrollRef}
+                  className="max-w-md w-full bg-stone-900 rounded-3xl shadow-2xl border-4 border-slate-800 overflow-hidden text-stone-100 max-h-[85vh] overflow-y-auto"
+                >
+                  <InvitationMotionProvider
+                    invitation={previewInvitationData}
+                    scrollRootRef={previewScrollRef}
+                  >
+                    <TemplatePreviewComponent
+                      key={`${templateCode}-${settingsForm.motionDirection || 'default'}-${settingsForm.motionDuration || ''}-${JSON.stringify(settingsForm.motionSections || {})}`}
+                      invitation={previewInvitationData}
+                      guest={selectedGuestForPreview}
+                      rsvps={rsvps}
+                    />
+                  </InvitationMotionProvider>
                 </div>
               </div>
             );

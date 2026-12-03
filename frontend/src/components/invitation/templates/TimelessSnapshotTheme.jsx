@@ -213,10 +213,14 @@ export const TimelessSnapshotTheme = ({
   rsvps = [],
   onSubmitRsvp,
   isModalView = false,
+  defaultOpened = false,
   onClose,
 }) => {
   const toast = useToast();
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setIsOpened] = useState(Boolean(defaultOpened));
+  useEffect(() => {
+    setIsOpened(Boolean(defaultOpened));
+  }, [defaultOpened]);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [copiedBankIndex, setCopiedBankIndex] = useState(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
@@ -396,6 +400,11 @@ export const TimelessSnapshotTheme = ({
 
   const handleOpenEnvelope = () => {
     setIsOpened(true);
+    if (typeof window !== "undefined") {
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("invitation:opened"));
+      }, 120);
+    }
     if (audioRef.current) {
       audioRef.current
         .play()

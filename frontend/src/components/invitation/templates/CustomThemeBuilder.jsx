@@ -21,6 +21,7 @@ import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { DesktopSidePanel } from '../DesktopSidePanel';
 import { MusicVinylPlayer } from '../MusicVinylPlayer';
 import { Reveal } from '../Reveal';
+import { InvitationMotionProvider, MotionSection } from '../MotionConfigContext';
 import { useInvitationData, formatRsvpDate } from '../useInvitationData';
 
 const INTRO_SAFETY_MS = 15000;
@@ -1066,8 +1067,9 @@ export const CustomThemeBuilder = (props) => {
   };
 
   return (
-    <div
-      className={`min-h-screen w-full relative overflow-x-hidden ${typography.bodyFont}`}
+    <InvitationMotionProvider invitation={invitation}>
+      <div
+        className={`min-h-screen w-full relative overflow-x-hidden ${typography.bodyFont}`}
       style={{
         backgroundColor: colors.bgPrimary,
         color: colors.textPrimary,
@@ -1627,6 +1629,7 @@ export const CustomThemeBuilder = (props) => {
         {/* ============================================================ */}
         <div className="relative z-10 pb-28">
           {/* SECTION 1: HERO PORTRAIT / OPENING GREETING (6 LAYOUT STYLES) */}
+          <MotionSection name="hero">
           <section
             className={`relative text-center ${
               heroLayoutStyle === 'fullscreen-photo' || heroLayoutStyle === 'magazine-split'
@@ -2053,6 +2056,8 @@ export const CustomThemeBuilder = (props) => {
           </section>
 
           {/* SECTION 2: COUPLE / MAIN SUBJECT PROFILES */}
+          </MotionSection>
+          <MotionSection name="couple">
           <section
             className="relative px-6 py-14 space-y-10"
             style={sectionBandStyle}
@@ -2192,6 +2197,8 @@ export const CustomThemeBuilder = (props) => {
           </section>
 
           {/* SECTION 3: SAVE THE DATE, COUNTDOWN & RANGKAIAN ACARA */}
+          </MotionSection>
+          <MotionSection name="events">
           <section className="relative px-6 py-14 text-center space-y-7">
             <Reveal variant={revealPrimary} duration={revealDuration} className="space-y-2">
               {assets.venueIllustrationImage &&
@@ -2468,9 +2475,11 @@ export const CustomThemeBuilder = (props) => {
               </Reveal>
             )}
           </section>
+          </MotionSection>
 
           {/* SECTION 4: PREWEDDING VIDEO (OPTIONAL) */}
           {(d.preweddingVideoUrl || youtubeEmbed) && (
+            <MotionSection name="gallery">
             <section
               className="px-6 py-12 space-y-5 text-center"
               style={sectionBandStyle}
@@ -2502,10 +2511,12 @@ export const CustomThemeBuilder = (props) => {
                 </div>
               </Reveal>
             </section>
+            </MotionSection>
           )}
 
           {/* SECTION 5: LOVE STORIES / KISAH */}
           {d.showLoveStory !== false && d.loveStories && d.loveStories.length > 0 && (
+            <MotionSection name="stories">
             <section className="px-6 py-12 space-y-6">
               {pos.dividerImage === 'all-sections' && assets.dividerImage && (
                 <OrnamentDivider src={assets.dividerImage} className={swayClass} />
@@ -2564,10 +2575,12 @@ export const CustomThemeBuilder = (props) => {
                 ))}
               </div>
             </section>
+            </MotionSection>
           )}
 
           {/* SECTION 6: GALLERY */}
           {d.showGallery !== false && d.gallery && d.gallery.length > 0 && (
+            <MotionSection name="gallery">
             <section
               className="px-6 py-12 space-y-6"
               style={sectionBandStyle}
@@ -2634,10 +2647,12 @@ export const CustomThemeBuilder = (props) => {
                 </div>
               )}
             </section>
+            </MotionSection>
           )}
 
           {/* SECTION 7: DRESS CODE (OPTIONAL) */}
           {d.showDresscode && (
+            <MotionSection name="events">
             <section className="px-6 py-10 text-center space-y-4">
               <Reveal variant={revealPrimary} duration={revealDuration} className="max-w-xs mx-auto space-y-3">
                 <h3
@@ -2663,10 +2678,12 @@ export const CustomThemeBuilder = (props) => {
                 </div>
               </Reveal>
             </section>
+            </MotionSection>
           )}
 
           {/* SECTION 8: WEDDING GIFT / AMPLOP DIGITAL */}
           {((d.bankAccounts && d.bankAccounts.length > 0) || Boolean(d.giftAddress)) && (
+            <MotionSection name="gift">
             <section
               className="px-6 py-12 space-y-6 text-center"
               style={sectionBandStyle}
@@ -2777,10 +2794,12 @@ export const CustomThemeBuilder = (props) => {
                 )}
               </div>
             </section>
+            </MotionSection>
           )}
 
           {/* SECTION 9: RSVP & UCAPAN */}
           {d.showRsvp !== false && (
+          <MotionSection name="rsvp">
           <section className="px-6 py-12 space-y-6">
             {pos.dividerImage === 'all-sections' && assets.dividerImage && (
               <OrnamentDivider src={assets.dividerImage} className={swayClass} />
@@ -2963,9 +2982,11 @@ export const CustomThemeBuilder = (props) => {
               </div>
             )}
           </section>
+          </MotionSection>
           )}
 
           {/* SECTION 10: CLOSING */}
+          <MotionSection name="closing">
           <section
             className="relative px-6 py-16 text-center space-y-4 overflow-hidden"
             style={sectionBandStyle}
@@ -3049,6 +3070,7 @@ export const CustomThemeBuilder = (props) => {
               </div>
             </Reveal>
           </section>
+          </MotionSection>
         </div>
 
         {/* Seat Plan Fullscreen Lightbox */}
@@ -3113,5 +3135,6 @@ export const CustomThemeBuilder = (props) => {
         />
       </main>
     </div>
+    </InvitationMotionProvider>
   );
 };

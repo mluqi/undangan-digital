@@ -21,6 +21,7 @@ import { GalleryLightbox } from '../GalleryLightbox';
 import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { DesktopSidePanel } from '../DesktopSidePanel';
 import { Reveal } from '../Reveal';
+import { MotionSection } from '../MotionConfigContext';
 import { useInvitationData, formatRsvpDate } from '../useInvitationData';
 
 const FLOATING_PETALS = [
@@ -356,6 +357,7 @@ export const DraperyPinkTheme = ({
           {/* -----------------------------------------------------------------
               SLIDE 1 (t[0]): SURAH AR-RUM 21 LACE LETTER TUCKED INSIDE OPEN ENVELOPE
              ----------------------------------------------------------------- */}
+          <MotionSection name="hero">
           <section className="relative min-h-screen flex flex-col items-center px-5 pt-10 pb-14 overflow-hidden">
             {/* Pink Drapery Satin Background */}
             <img
@@ -382,26 +384,18 @@ export const DraperyPinkTheme = ({
               duration={1150}
               className="relative z-20 w-full max-w-[340px] mx-auto mt-2"
             >
-              <div className="relative w-full pt-2 pb-[155px]">
+              <div className="relative w-full pb-[26%]">
                 {/* 1. Back of Open Envelope (behind the letter) */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[330px] z-10">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[1599/1701] z-10">
                   <img
                     src={ASSETS.envelopeOpenBack}
                     alt=""
-                    className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(59,24,31,0.5)]"
+                    className="w-full h-full object-fill drop-shadow-[0_18px_36px_rgba(59,24,31,0.5)]"
                   />
-                  {/* Mauve Velvet Interior Liner of the Envelope */}
-                  <div className="absolute left-[10.5%] right-[10.5%] top-[28%] bottom-[8%] overflow-hidden rounded-xs">
-                    <img
-                      src={ASSETS.demoCouple1}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
                 </div>
 
                 {/* 2. Embossed Vintage Lace Letter Card (Emerging from inside the envelope) */}
-                <div className="relative z-20 w-[86%] mx-auto dp-photo-emerge">
+                <div className="relative z-20 w-[82%] mx-auto dp-photo-emerge">
                   {/* Top-left Hanging Orchids */}
                   <img
                     src={ASSETS.orchidCascade}
@@ -415,42 +409,47 @@ export const DraperyPinkTheme = ({
                     className="pointer-events-none absolute top-7 -right-3 w-13 h-13 object-contain z-30 dp-butterfly-drift"
                   />
 
-                  <div className="relative w-full aspect-[3/4.15] flex flex-col items-center justify-center px-9 pt-12 pb-20 text-center">
+                  <div className="relative w-full aspect-[1047/1586] flex flex-col items-center justify-center px-[16%] pt-[18%] pb-[26%] text-center">
                     <img
                       src={ASSETS.laceCard}
                       alt=""
-                      className="absolute inset-0 w-full h-full object-contain pointer-events-none drop-shadow-[0_12px_25px_rgba(59,24,31,0.3)]"
+                      className="absolute inset-0 w-full h-full object-fill pointer-events-none drop-shadow-[0_10px_22px_rgba(59,24,31,0.28)]"
                     />
-                    <div className="relative z-10 space-y-3 px-1">
-                      <p className="text-[12px] sm:text-[13px] leading-[1.62] text-[#68333e] font-normal">
+                    <div className="relative z-10 space-y-2.5 px-1">
+                      <p className="text-[11.5px] sm:text-[12.5px] leading-[1.6] text-[#68333e] font-normal">
                         {quoteBody}
                       </p>
-                      <p className="text-[12.5px] font-bold tracking-wide text-[#68333e] pt-1">
+                      <p className="text-[12px] sm:text-[12.5px] font-bold tracking-wide text-[#68333e] pt-0.5">
                         {quoteSource}
                       </p>
-                    </div>
-
-                    {/* Grommet Eyelet & Hanging Burgundy Silk Tassel attached to bottom of Lace Letter */}
-                    <div className="pointer-events-none absolute left-1/2 bottom-[3%] -translate-x-1/2 translate-y-[42%] z-30 flex flex-col items-center">
-                      {/* Eyelet Ring on the Letter */}
-                      <div className="w-5 h-5 rounded-full bg-[#3b181f] border-[2.5px] border-[#a96d79] shadow-inner" />
-                      {/* Hanging Burgundy Silk Tassel */}
-                      <img
-                        src={ASSETS.tasselDark}
-                        alt=""
-                        className="-mt-3.5 w-14 sm:w-16 h-28 sm:h-32 object-contain drop-shadow-[0_10px_16px_rgba(32,10,15,0.5)] dp-tassel-l"
-                      />
                     </div>
                   </div>
                 </div>
 
-                {/* 3. Open Envelope Front Pocket Flaps (In front of the letter bottom, creating the V-pocket) */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[330px] z-30">
+                {/* 3. Open Envelope Front Pocket Flaps (Aligned 1:1 with Back Envelope) */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[1599/1701] z-30 overflow-hidden">
                   <img
                     src={ASSETS.envelopeOpenPocket}
                     alt=""
-                    className="w-full h-full object-contain object-bottom"
+                    className="absolute max-w-none"
+                    style={{
+                      width: '124.27%',
+                      left: '-11.52%',
+                      bottom: '-35.35%',
+                    }}
                   />
+                </div>
+
+                {/* 4. Grommet Eyelet & Hanging Burgundy Silk Tassel at Center V-Notch */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[1599/1701] z-40">
+                  <div className="absolute left-1/2 top-[65.4%] -translate-x-1/2 -translate-y-2.5 flex flex-col items-center">
+                    <div className="w-5 h-5 rounded-full bg-[#3b181f] border-[2.5px] border-[#a96d79] shadow-inner" />
+                    <img
+                      src={ASSETS.tasselDark}
+                      alt=""
+                      className="-mt-3 w-12 sm:w-14 h-24 sm:h-28 object-contain drop-shadow-[0_10px_16px_rgba(32,10,15,0.5)] dp-tassel-l"
+                    />
+                  </div>
                 </div>
               </div>
             </Reveal>
@@ -507,6 +506,8 @@ export const DraperyPinkTheme = ({
           {/* -----------------------------------------------------------------
               SLIDE 2 (t[1]): BISMILLAH & BRIDE / GROOM BAROQUE CAMEO FRAMES
              ----------------------------------------------------------------- */}
+          </MotionSection>
+          <MotionSection name="couple">
           <section
             className="relative px-5 py-16 overflow-hidden"
             style={{
@@ -688,6 +689,8 @@ export const DraperyPinkTheme = ({
           {/* -----------------------------------------------------------------
               SLIDE 3 (t[2]): SAVE THE DATE + AKAD + RESEPSI + DRESS CODE
              ----------------------------------------------------------------- */}
+          </MotionSection>
+          <MotionSection name="events">
           <section
             className="relative px-6 py-16 overflow-hidden text-center"
             style={{
@@ -918,11 +921,13 @@ export const DraperyPinkTheme = ({
               className="pointer-events-none absolute -bottom-8 -left-10 w-28 opacity-85 dp-orchid-sway-l"
             />
           </section>
+          </MotionSection>
 
           {/* -----------------------------------------------------------------
               SLIDE 4 (t[3]): WEDDING GIFT (LACE CARDS & WHATSAPP CONFIRMATION)
              ----------------------------------------------------------------- */}
           {((d.showDonation && d.bankAccounts.length > 0) || (d.showGift && d.giftAddress)) && (
+            <MotionSection name="gift">
             <section
               className="relative px-5 py-16 overflow-hidden text-center"
               style={{
@@ -1096,11 +1101,13 @@ export const DraperyPinkTheme = ({
                 )}
               </div>
             </section>
+            </MotionSection>
           )}
 
           {/* -----------------------------------------------------------------
               SLIDE 5 (t[4]): RSVP & UCAPAN INSIDE VINTAGE LACE PAPER FRAME
              ----------------------------------------------------------------- */}
+          <MotionSection name="rsvp">
           <section
             id="rsvp-section"
             className="relative px-4 py-14 overflow-hidden"
@@ -1269,11 +1276,13 @@ export const DraperyPinkTheme = ({
               </Reveal>
             )}
           </section>
+          </MotionSection>
 
           {/* -----------------------------------------------------------------
               SLIDE 6 (t[5]): LOVE STORY (TILTED POLAROIDS + WAX SEAL + TIMELINE)
              ----------------------------------------------------------------- */}
           {storiesToRender.length > 0 && (
+            <MotionSection name="stories">
             <section
               className="relative px-6 py-16 overflow-hidden"
               style={{
@@ -1349,11 +1358,13 @@ export const DraperyPinkTheme = ({
                 ))}
               </div>
             </section>
+            </MotionSection>
           )}
 
           {/* -----------------------------------------------------------------
               SLIDE 7 (t[6]): GALLERY FILMSTRIP COLLAGE
              ----------------------------------------------------------------- */}
+          <MotionSection name="gallery">
           <section
             className="relative px-5 py-16 overflow-hidden"
             style={{
@@ -1411,6 +1422,8 @@ export const DraperyPinkTheme = ({
           {/* -----------------------------------------------------------------
               SLIDE 8 (t[7]): CLOSING LACE LETTER TUCKED INSIDE OPEN ENVELOPE
              ----------------------------------------------------------------- */}
+          </MotionSection>
+          <MotionSection name="closing">
           <section className="relative min-h-screen flex flex-col items-center px-5 pt-12 pb-16 overflow-hidden">
             <img
               src={ASSETS.bgDrapery}
@@ -1435,26 +1448,18 @@ export const DraperyPinkTheme = ({
               duration={1150}
               className="relative z-20 w-full max-w-[340px] mx-auto"
             >
-              <div className="relative w-full pt-2 pb-[155px]">
+              <div className="relative w-full pb-[26%]">
                 {/* 1. Back of Open Envelope (behind the closing letter) */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[330px] z-10">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[1599/1701] z-10">
                   <img
                     src={ASSETS.envelopeOpenBack}
                     alt=""
-                    className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(59,24,31,0.5)]"
+                    className="w-full h-full object-fill drop-shadow-[0_18px_36px_rgba(59,24,31,0.5)]"
                   />
-                  {/* Mauve Velvet Interior Liner of the Envelope */}
-                  <div className="absolute left-[10.5%] right-[10.5%] top-[28%] bottom-[8%] overflow-hidden rounded-xs">
-                    <img
-                      src={ASSETS.demoClosing}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
                 </div>
 
                 {/* 2. Embossed Vintage Lace Closing Letter Card (Emerging from inside the envelope) */}
-                <div className="relative z-20 w-[86%] mx-auto dp-photo-emerge">
+                <div className="relative z-20 w-[82%] mx-auto dp-photo-emerge">
                   <img
                     src={ASSETS.orchidCascade}
                     alt=""
@@ -1466,30 +1471,30 @@ export const DraperyPinkTheme = ({
                     className="pointer-events-none absolute top-6 -left-3 w-13 h-13 object-contain z-30 dp-butterfly-drift"
                   />
 
-                  <div className="relative w-full aspect-[3/4.15] flex flex-col items-center justify-center px-9 pt-12 pb-20 text-center">
+                  <div className="relative w-full aspect-[1047/1586] flex flex-col items-center justify-center px-[15%] pt-[16%] pb-[23%] text-center">
                     <img
                       src={ASSETS.laceCard}
                       alt=""
-                      className="absolute inset-0 w-full h-full object-contain pointer-events-none drop-shadow-[0_12px_25px_rgba(59,24,31,0.3)]"
+                      className="absolute inset-0 w-full h-full object-fill pointer-events-none drop-shadow-[0_10px_22px_rgba(59,24,31,0.28)]"
                     />
-                    <div className="relative z-10 space-y-2.5 px-1">
-                      <p className="text-[11.5px] sm:text-[12.5px] leading-[1.58] text-[#68333e]">
+                    <div className="relative z-10 space-y-2 px-1">
+                      <p className="text-[11px] sm:text-[12px] leading-[1.55] text-[#68333e]">
                         {d.eventType === 'wedding' &&
                         (!d.closingText || d.closingText.includes('Merupakan suatu kehormatan dan kebahagiaan'))
                           ? 'Menjadi sebuah kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dalam hari bahagia kami. Terimakasih atas segala ucapan, doa, dan perhatian yang diberikan.'
                           : d.closingText}
                       </p>
-                      <p className="text-[12px] font-bold text-[#68333e]">
+                      <p className="text-[11.5px] sm:text-[12px] font-bold text-[#68333e]">
                         {d.closingSubtitle ||
                           (d.eventType === 'wedding'
                             ? 'Sampai jumpa di hari pernikahan kami!'
                             : 'Sampai jumpa di hari bahagia kami!')}
                       </p>
-                      <div className="pt-1 font-sloop text-[46px] sm:text-[52px] text-[#68333e] leading-[0.88]">
+                      <div className="pt-0.5 font-sloop text-[40px] sm:text-[46px] text-[#68333e] leading-[0.88]">
                         {d.showSecondPerson !== false ? (
                           <>
                             <div>{d.brideShort}</div>
-                            <div className="text-[34px] my-0.5">&amp;</div>
+                            <div className="text-[28px] my-0.5">&amp;</div>
                             <div>{d.groomShort}</div>
                           </>
                         ) : (
@@ -1497,26 +1502,33 @@ export const DraperyPinkTheme = ({
                         )}
                       </div>
                     </div>
-
-                    {/* Grommet Eyelet & Hanging Burgundy Silk Tassel attached to bottom of Lace Letter */}
-                    <div className="pointer-events-none absolute left-1/2 bottom-[3%] -translate-x-1/2 translate-y-[42%] z-30 flex flex-col items-center">
-                      <div className="w-5 h-5 rounded-full bg-[#3b181f] border-[2.5px] border-[#a96d79] shadow-inner" />
-                      <img
-                        src={ASSETS.tasselDark}
-                        alt=""
-                        className="-mt-3.5 w-14 sm:w-16 h-28 sm:h-32 object-contain drop-shadow-[0_10px_16px_rgba(32,10,15,0.5)] dp-tassel-l"
-                      />
-                    </div>
                   </div>
                 </div>
 
-                {/* 3. Open Envelope Front Pocket Flaps */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[330px] z-30">
+                {/* 3. Open Envelope Front Pocket Flaps (Aligned 1:1 with Back Envelope) */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[1599/1701] z-30 overflow-hidden">
                   <img
                     src={ASSETS.envelopeOpenPocket}
                     alt=""
-                    className="w-full h-full object-contain object-bottom"
+                    className="absolute max-w-none"
+                    style={{
+                      width: '124.27%',
+                      left: '-11.52%',
+                      bottom: '-35.35%',
+                    }}
                   />
+                </div>
+
+                {/* 4. Grommet Eyelet & Hanging Burgundy Silk Tassel at Center V-Notch */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[1599/1701] z-40">
+                  <div className="absolute left-1/2 top-[65.4%] -translate-x-1/2 -translate-y-2.5 flex flex-col items-center">
+                    <div className="w-5 h-5 rounded-full bg-[#3b181f] border-[2.5px] border-[#a96d79] shadow-inner" />
+                    <img
+                      src={ASSETS.tasselDark}
+                      alt=""
+                      className="-mt-3 w-12 sm:w-14 h-24 sm:h-28 object-contain drop-shadow-[0_10px_16px_rgba(32,10,15,0.5)] dp-tassel-l"
+                    />
+                  </div>
                 </div>
               </div>
             </Reveal>
@@ -1529,6 +1541,7 @@ export const DraperyPinkTheme = ({
               </p>
             </div>
           </section>
+          </MotionSection>
         </div>
 
         {/* Floating Music Disc */}

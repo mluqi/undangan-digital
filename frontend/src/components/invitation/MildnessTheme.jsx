@@ -33,10 +33,14 @@ export const MildnessTheme = ({
   rsvps = [],
   onSubmitRsvp,
   isModalView = false,
+  defaultOpened = false,
   onClose,
 }) => {
   const toast = useToast();
-  const [isOpened, setIsOpened] = useState(false);
+  const [isOpened, setIsOpened] = useState(Boolean(defaultOpened));
+  useEffect(() => {
+    setIsOpened(Boolean(defaultOpened));
+  }, [defaultOpened]);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [copiedBankIndex, setCopiedBankIndex] = useState(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
@@ -262,6 +266,11 @@ export const MildnessTheme = ({
 
   const handleOpenInvitation = () => {
     setIsOpened(true);
+    if (typeof window !== 'undefined') {
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('invitation:opened'));
+      }, 120);
+    }
     // Play music
     if (audioRef.current) {
       audioRef.current

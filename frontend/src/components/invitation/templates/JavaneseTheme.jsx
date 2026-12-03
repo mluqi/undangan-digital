@@ -13,6 +13,7 @@ import { Badge } from '../../ui';
 import { MusicVinylPlayer } from '../MusicVinylPlayer';
 import { GalleryLightbox } from '../GalleryLightbox';
 import { Reveal } from '../Reveal';
+import { MotionSection } from '../MotionConfigContext';
 import { useInvitationData, formatRsvpDate } from '../useInvitationData';
 import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { DesktopSidePanel } from '../DesktopSidePanel';
@@ -282,6 +283,7 @@ export const JavaneseTheme = (props) => {
       )}
 
       {/* ===================== HERO ===================== */}
+      <MotionSection name="hero">
       <section className="relative" style={{ background: C.sogan }}>
         <div className="absolute inset-0 bg-kawung opacity-70" />
         <div className="relative px-8 pt-14 pb-20 text-center space-y-6">
@@ -322,6 +324,8 @@ export const JavaneseTheme = (props) => {
       </section>
 
       {/* ===================== SALAM & AYAT ===================== */}
+      </MotionSection>
+      <MotionSection name="hero">
       <section className="px-7 py-14 bg-kawung-dark text-center space-y-5">
         <Reveal>
           <p className="font-arabic text-3xl leading-loose" style={{ color: C.maroon }}>
@@ -354,6 +358,8 @@ export const JavaneseTheme = (props) => {
       </section>
 
       {/* ===================== MEMPELAI / PROFIL ===================== */}
+      </MotionSection>
+      <MotionSection name="couple">
       <section className="px-7 py-14 space-y-12" style={{ background: C.soganSoft }}>
         <SectionTitle
           eyebrow={d.showSecondPerson !== false ? 'Kedua Mempelai' : d.person1Role || 'Profil Utama'}
@@ -410,6 +416,8 @@ export const JavaneseTheme = (props) => {
       </section>
 
       {/* ===================== ACARA ===================== */}
+      </MotionSection>
+      <MotionSection name="events">
       <section className="px-6 py-14 bg-kawung-dark space-y-8">
         <SectionTitle eyebrow="Rangkaian Acara" title="Waktu & Tempat" />
 
@@ -450,9 +458,11 @@ export const JavaneseTheme = (props) => {
           )}
         </div>
       </section>
+      </MotionSection>
 
       {/* ===================== KISAH ===================== */}
       {d.loveStories.length > 0 && (
+        <MotionSection name="stories">
         <section className="px-7 py-14" style={{ background: C.sogan }}>
           <SectionTitle eyebrow="Perjalanan Kami" title="Kisah Kasih" light />
           <div className="relative mt-8 space-y-10">
@@ -472,9 +482,11 @@ export const JavaneseTheme = (props) => {
             ))}
           </div>
         </section>
+        </MotionSection>
       )}
 
       {/* ===================== GALERI ===================== */}
+      <MotionSection name="gallery">
       <section className="py-14 bg-kawung-dark">
         <SectionTitle eyebrow="Galeri" title="Kenangan Indah" />
         <div className="mt-8 flex gap-4 overflow-x-auto snap-x snap-mandatory px-7 pb-4 [scrollbar-width:none]">
@@ -503,6 +515,8 @@ export const JavaneseTheme = (props) => {
       </section>
 
       {/* ===================== TANDA ASIH ===================== */}
+      </MotionSection>
+      <MotionSection name="gift">
       <section className="px-7 py-14 space-y-6" style={{ background: C.soganSoft }}>
         <SectionTitle eyebrow="Tanda Kasih" title="Amplop Digital" light />
         <p className="text-sm text-center leading-relaxed" style={{ color: '#D9C8A4' }}>
@@ -547,6 +561,8 @@ export const JavaneseTheme = (props) => {
 
 
       {/* ===================== BUKU TAMU ===================== */}
+      </MotionSection>
+      <MotionSection name="rsvp">
       <section className="px-6 py-14 space-y-6" style={{ background: C.sogan }}>
         <SectionTitle eyebrow="Doa & Restu" title="Buku Tamu" light />
         <form onSubmit={d.rsvp.send} className="space-y-4 p-5" style={{ border: `1px solid ${C.gold}`, background: '#00000030' }}>
@@ -659,6 +675,8 @@ export const JavaneseTheme = (props) => {
       </section>
 
       {/* ===================== PENUTUP ===================== */}
+      </MotionSection>
+      <MotionSection name="closing">
       <section className="px-8 pt-14 pb-28 text-center space-y-4 bg-kawung-dark">
         <Reveal>
           <Gunungan className="mx-auto" size={64} />
@@ -686,6 +704,7 @@ export const JavaneseTheme = (props) => {
           </p>
         </Reveal>
       </section>
+      </MotionSection>
 
       <GalleryLightbox
         photos={d.gallery}

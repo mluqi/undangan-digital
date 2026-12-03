@@ -22,6 +22,7 @@ import { GalleryLightbox } from "../GalleryLightbox";
 import { useScrollMotion, useParallax } from "../useScrollMotion";
 import { ScrollProgress } from "../MotionKit";
 import { Reveal } from "../Reveal";
+import { MotionSection } from "../MotionConfigContext";
 import { useInvitationData, formatRsvpDate } from "../useInvitationData";
 import { DesktopSidePanel } from "../DesktopSidePanel";
 
@@ -1253,6 +1254,7 @@ export const ForestTropicalTheme = (props) => {
         {/* ============================================================ */}
         {/* HERO: foto penuh, nama di tengah, tanggal + Save The Date     */}
         {/* ============================================================ */}
+        <MotionSection name="hero">
         <section className="relative z-[1] flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden pb-24 pt-12 text-center">
           <div className="absolute inset-0 z-0 overflow-hidden bg-[#04120B]">
             {heroPhotos.map((src, idx) => {
@@ -1391,6 +1393,8 @@ export const ForestTropicalTheme = (props) => {
         {/* ============================================================ */}
         {/* AYAT                                                          */}
         {/* ============================================================ */}
+        </MotionSection>
+        <MotionSection name="hero">
         <section
           className={`relative z-[1] overflow-hidden px-8 pb-20 pt-14 text-center ${band.dark}`}
         >
@@ -1424,6 +1428,8 @@ export const ForestTropicalTheme = (props) => {
         {/* ============================================================ */}
         {/* MEMPELAI                                                      */}
         {/* ============================================================ */}
+        </MotionSection>
+        <MotionSection name="couple">
         <section
           className={`relative z-[1] overflow-hidden px-6 pb-20 pt-24 ${band.mid}`}
         >
@@ -1514,6 +1520,8 @@ export const ForestTropicalTheme = (props) => {
         {/* ============================================================ */}
         {/* SAVE THE DATE: countdown + Akad & Resepsi                      */}
         {/* ============================================================ */}
+        </MotionSection>
+        <MotionSection name="events">
         <section
           id="save-the-date"
           className={`relative z-[1] overflow-hidden px-6 pb-20 pt-24 ${band.dark}`}
@@ -1597,11 +1605,13 @@ export const ForestTropicalTheme = (props) => {
             )}
           </div>
         </section>
+        </MotionSection>
 
         {/* ============================================================ */}
         {/* KISAH CINTA                                                   */}
         {/* ============================================================ */}
         {d.loveStories && d.loveStories.length > 0 && (
+          <MotionSection name="stories">
           <section
             className={`relative z-[1] overflow-hidden px-6 pb-20 pt-24 ${band.moss}`}
           >
@@ -1643,12 +1653,14 @@ export const ForestTropicalTheme = (props) => {
               ))}
             </div>
           </section>
+          </MotionSection>
         )}
 
         {/* ============================================================ */}
         {/* GALERI                                                        */}
         {/* ============================================================ */}
         {d.gallery && d.gallery.length > 0 && (
+          <MotionSection name="gallery">
           <section
             className={`relative z-[1] overflow-hidden px-6 pb-20 pt-24 ${band.dark}`}
           >
@@ -1683,6 +1695,7 @@ export const ForestTropicalTheme = (props) => {
               ))}
             </div>
           </section>
+          </MotionSection>
         )}
 
         {/* ============================================================ */}
@@ -1690,6 +1703,7 @@ export const ForestTropicalTheme = (props) => {
         {/* ============================================================ */}
         {(Boolean(d.giftAddress) ||
           (d.bankAccounts && d.bankAccounts.length > 0)) && (
+          <MotionSection name="gift">
           <section
             className={`relative z-[1] overflow-hidden px-6 pb-20 pt-24 ${band.mid}`}
           >
@@ -1817,11 +1831,13 @@ export const ForestTropicalTheme = (props) => {
               )}
             </div>
           </section>
+          </MotionSection>
         )}
 
         {/* ============================================================ */}
         {/* UCAPAN & RSVP                                                 */}
         {/* ============================================================ */}
+        <MotionSection name="rsvp">
         <section
           className={`relative z-[1] overflow-hidden px-6 pb-20 pt-24 ${band.dark}`}
         >
@@ -2028,10 +2044,12 @@ export const ForestTropicalTheme = (props) => {
             </div>
           </Reveal>
         </section>
+        </MotionSection>
 
         {/* ============================================================ */}
         {/* PENUTUP: foto penuh + ucapan terima kasih                     */}
         {/* ============================================================ */}
+        <MotionSection name="closing">
         <footer className="relative z-[1] flex min-h-[34rem] flex-col justify-end overflow-hidden px-6 pb-32 pt-24 text-center">
           <div className="absolute inset-0 z-0" aria-hidden="true">
             {closingPhoto && (
@@ -2102,6 +2120,7 @@ export const ForestTropicalTheme = (props) => {
             </Reveal>
           </div>
         </footer>
+        </MotionSection>
       </div>
 
       {/* Lightbox */}
