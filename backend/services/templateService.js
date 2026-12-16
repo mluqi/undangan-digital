@@ -15,6 +15,7 @@ const TEMPLATE_STYLE_FALLBACK = {
   "jawa-kembar-mayang": "tradisional",
   "noir-velvet": "modern",
   "drapery-pink": "modern",
+  "maroon-songket": "tradisional",
 };
 
 const EVENT_CATEGORY_KEYS = ["wedding", "engagement", "birthday", "event"];
@@ -128,6 +129,72 @@ class TemplateService {
         },
       },
     }).catch(() => {});
+
+    // Pastikan template heritage Maharani Songket & Maroon Peony otomatis terdaftar di DB
+    const [maroonTmpl] = await Template.findOrCreate({
+      where: { template_code: "maroon-songket" },
+      defaults: {
+        name: "Maharani Songket & Maroon Peony",
+        thumbnail_url: "/images/maroon-songket/09-komposit-akhir-referensi.png",
+        is_active: true,
+        default_content_json: {
+          templateEventType: "wedding",
+          eventType: "wedding",
+          styleCategory: "tradisional",
+          packageTier: "signature",
+          tag: "Heritage Maroon",
+          introVideoUrl: "/videos/maroon-songket-opening.mp4",
+          footerText: "SAMSKARA X STORY TAMUVA",
+          judulPembuka: "The Wedding Of",
+          judulGaleri: "Our Moments",
+          judulKisah: "Love Story",
+          judulKado: "Wedding Gift",
+          judulRsvp: "Wishes",
+          subjudulRsvp: "Berikan doa dan ucapan terbaik untuk kami.",
+          dresscodeTitle: "Dresscode",
+          dresscodeText:
+            "Kami dengan hormat menganjurkan tamu kami untuk mengenakan warna-warna ini untuk hari istimewa kami.",
+          dresscodeColors: ["#7B4308", "#2E5618", "#9E2222", "#FDE8CD"],
+          motionDirection: "up",
+          motionDuration: 0.85,
+          motionSections: {
+            hero: "down",
+            couple: "left",
+            events: "right",
+            stories: "left",
+            gallery: "up",
+            gift: "up",
+            rsvp: "up",
+            closing: "up",
+          },
+        },
+      },
+    }).catch(() => [null]);
+
+    if (
+      maroonTmpl &&
+      (maroonTmpl.thumbnail_url === "/images/defaults/couple-cover.jpg" ||
+        !maroonTmpl.default_content_json?.introVideoUrl ||
+        !maroonTmpl.default_content_json?.footerText)
+    ) {
+      await maroonTmpl
+        .update({
+          thumbnail_url:
+            maroonTmpl.thumbnail_url === "/images/defaults/couple-cover.jpg"
+              ? "/images/maroon-songket/09-komposit-akhir-referensi.png"
+              : maroonTmpl.thumbnail_url,
+          default_content_json: {
+            ...(maroonTmpl.default_content_json || {}),
+            introVideoUrl:
+              maroonTmpl.default_content_json?.introVideoUrl ||
+              "/videos/maroon-songket-opening.mp4",
+            footerText:
+              maroonTmpl.default_content_json?.footerText ||
+              "SAMSKARA X STORY TAMUVA",
+          },
+        })
+        .catch(() => {});
+    }
 
     const where = {};
     if (options.isActiveOnly) {

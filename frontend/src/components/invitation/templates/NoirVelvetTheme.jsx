@@ -15,7 +15,6 @@ import {
   Sparkles,
   Copy,
 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
 import { GalleryLightbox } from '../GalleryLightbox';
 import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { useInvitationData, formatRsvpDate } from '../useInvitationData';
@@ -158,6 +157,7 @@ export const NoirVelvetTheme = ({
   useScrollMotion(motionRef, d.isOpened);
 
   const [selectedEvents, setSelectedEvents] = useState(['akad', 'resepsi']);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [rsvpPage, setRsvpPage] = useState(1);
   const [desktopSlideIdx, setDesktopSlideIdx] = useState(0);
@@ -939,24 +939,34 @@ export const NoirVelvetTheme = ({
             </section>
           )}
 
-          {/* SECTION 8: QR CHECK-IN PASS */}
-          {d.showQr && (
+          {/* SECTION 8: QR CHECK-IN PASS TRIGGER (FULL-SCREEN FAST-SCAN MODAL) */}
+          {d.showQr && d.qrValue && (
             <section className="relative bg-[#0D0A09]/70 px-5 pb-8">
-              <div className="flex flex-col items-center text-center px-5 py-7 rounded-2xl bg-[#150F0D]/85 backdrop-blur-xl border border-[#E6D2BE]/25 shadow-xl font-quicksand">
-                <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-[#E6D2BE] mb-1">
+              <div className="flex flex-col items-center text-center px-5 py-7 rounded-2xl bg-[#150F0D]/85 backdrop-blur-xl border border-[#E6D2BE]/25 shadow-xl font-quicksand space-y-3">
+                <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-[#E6D2BE]">
                   <QrCode className="w-3.5 h-3.5" />
                   <span>Access Pass</span>
                 </div>
-                <h3 className="font-romantic text-[26px] uppercase text-white mb-4">
+                <h3 className="font-romantic text-[26px] uppercase text-white">
                   QR Check-In Tamu
                 </h3>
-                <div className="p-3 bg-white rounded-2xl shadow-lg mb-3">
-                  <QRCodeSVG value={d.qrValue} size={136} level="M" includeMargin={false} />
+                <div>
+                  <p className="text-[14px] font-semibold text-[#E6D2BE]">{d.guestName}</p>
+                  <p className="text-[11px] text-[#F6EFE8]/75 mt-0.5">
+                    {d.guestCategory} • {d.guestPax} Tamu
+                  </p>
                 </div>
-                <p className="text-[13px] font-semibold text-[#E6D2BE]">{d.guestName}</p>
-                <p className="text-[11px] text-[#F6EFE8]/70 mt-1 max-w-[260px]">
-                  Tunjukkan kode QR ini kepada petugas penerima tamu di lokasi acara.
+                <p className="text-[11px] text-[#F6EFE8]/70 max-w-[260px]">
+                  Tunjukkan kode QR layar penuh kepada petugas penerima tamu di lokasi acara.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setQrModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold uppercase tracking-[0.16em] bg-[#E6D2BE] hover:bg-[#F3E2D0] text-[#150F0D] shadow-lg transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Tampilkan QR Check-In</span>
+                </button>
               </div>
             </section>
           )}
@@ -1229,12 +1239,17 @@ export const NoirVelvetTheme = ({
           isOpened={d.isOpened}
           guest={guest}
           guestName={d.guestName}
+          guestCategory={d.guestCategory}
+          guestPax={d.guestPax}
           qrValue={d.qrValue}
           showQr={d.showQr}
+          theme="dark"
           invitationTitle={
             d.showSecondPerson !== false ? `${d.groomShort} & ${d.brideShort}` : d.groomShort
           }
           accentColor="#1C1410"
+          isOpen={qrModalOpen}
+          onOpenChange={setQrModalOpen}
         />
 
         <GalleryLightbox

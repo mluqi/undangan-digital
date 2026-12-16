@@ -73,6 +73,7 @@ const TEMPLATE_META_BY_CODE = {
   "jawa-kembar-mayang": { category: "tradisional", tag: "Heritage" },
   "noir-velvet": { category: "modern", tag: "Cinematic Video" },
   "drapery-pink": { category: "modern", tag: "Romantic Lace" },
+  "maroon-songket": { category: "tradisional", tag: "Heritage Maroon" },
 };
 
 const DEFAULT_DB_TEMPLATES = [
@@ -204,6 +205,15 @@ const DEFAULT_DB_TEMPLATES = [
     category: "modern",
     tag: "Romantic Lace",
     image: "/images/drapery-pink/demo-couple-1.jpg",
+  },
+  {
+    id: 14,
+    no: "14",
+    code: "maroon-songket",
+    name: "Maharani Songket & Maroon Peony",
+    category: "tradisional",
+    tag: "Heritage Maroon",
+    image: "/images/maroon-songket/09-komposit-akhir-referensi.png",
   },
 ];
 

@@ -14,10 +14,13 @@ let CUSTOM_THEME_PRESETS;
 let getTemplateComponent;
 let ToastProvider;
 let DraperyPinkTheme;
+let MaroonSongketTheme;
 let InvitationMotionProvider;
 let resolveMotionConfig;
 let resolveSectionDirection;
 let getFramerMotionPreset;
+let InvitationFloatingControls;
+let FullScreenQrModal;
 
 const renderTheme = (props = {}) => {
   const element = React.createElement(
@@ -107,11 +110,17 @@ describe('Custom Template Builder Suite', () => {
     const draperyMod = await viteServer.ssrLoadModule(
       '/src/components/invitation/templates/DraperyPinkTheme.jsx'
     );
+    const maroonMod = await viteServer.ssrLoadModule(
+      '/src/components/invitation/templates/MaroonSongketTheme.jsx'
+    );
     const motionMod = await viteServer.ssrLoadModule(
       '/src/components/invitation/MotionConfigContext.jsx'
     );
     const registryMod = await viteServer.ssrLoadModule(
       '/src/components/invitation/templateRegistry.js'
+    );
+    const qrMod = await viteServer.ssrLoadModule(
+      '/src/components/invitation/InvitationFloatingControls.jsx'
     );
     const toastMod = await viteServer.ssrLoadModule('/src/components/ui/Toast.jsx');
 
@@ -119,11 +128,14 @@ describe('Custom Template Builder Suite', () => {
     DEFAULT_CUSTOM_THEME = builderMod.DEFAULT_CUSTOM_THEME;
     CUSTOM_THEME_PRESETS = builderMod.CUSTOM_THEME_PRESETS;
     DraperyPinkTheme = draperyMod.DraperyPinkTheme;
+    MaroonSongketTheme = maroonMod.MaroonSongketTheme;
     InvitationMotionProvider = motionMod.InvitationMotionProvider;
     resolveMotionConfig = motionMod.resolveMotionConfig;
     resolveSectionDirection = motionMod.resolveSectionDirection;
     getFramerMotionPreset = motionMod.getFramerMotionPreset;
     getTemplateComponent = registryMod.getTemplateComponent;
+    InvitationFloatingControls = qrMod.InvitationFloatingControls;
+    FullScreenQrModal = qrMod.FullScreenQrModal;
     ToastProvider = toastMod.ToastProvider;
   });
 
@@ -957,6 +969,218 @@ describe('Custom Template Builder Suite', () => {
       assert.match(draperyHtml, /data-motion-section="couple"[^>]*data-motion-direction="left"/);
       assert.match(draperyHtml, /data-motion-section="events"[^>]*data-motion-direction="right"/);
       assert.match(draperyHtml, /data-motion-section="closing"[^>]*data-motion-direction="none"/);
+    });
+  });
+
+  describe('8. MaroonSongketTheme (Cloned & Enhanced Heritage Maroon Edition)', () => {
+    it('routes maroon-songket and renders opening video, parallax layers, birds, butterflies, floral PNGs & SAMSKARA branding', () => {
+      assert.equal(getTemplateComponent('maroon-songket'), MaroonSongketTheme);
+      assert.equal(getTemplateComponent('maharani-songket'), MaroonSongketTheme);
+
+      const inv = makeInvitation({
+        templateCode: 'maroon-songket',
+        baseLayout: 'maroon-songket',
+        contentOverrides: {
+          alamatKado: 'Jl. Layang Gang 7 No. 10, Tegal',
+          motionSections: {
+            hero: 'down',
+            couple: 'left',
+            events: 'right',
+            stories: 'left',
+            closing: 'up',
+          },
+        },
+      });
+
+      const coverHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: inv },
+            React.createElement(MaroonSongketTheme, {
+              invitation: inv,
+              guest: { name: 'Aprilia Diah Pramesti', category: 'VIP', pax: 2 },
+              defaultOpened: false,
+            })
+          )
+        )
+      );
+
+      assert.match(coverHtml, /src="\/videos\/maroon-songket-opening\.mp4"/);
+      assert.match(coverHtml, /\/images\/maroon-songket\/02-background-teras-full\.png/);
+      assert.match(coverHtml, /\/images\/maroon-songket\/08-frame-bunga-foreground\.png/);
+      assert.match(coverHtml, /data-ms-birds="true"/);
+      assert.match(coverHtml, /data-ms-butterfly="true"/);
+      assert.match(coverHtml, /Buka Undangan/);
+
+      const openedHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: inv },
+            React.createElement(MaroonSongketTheme, {
+              invitation: inv,
+              guest: { name: 'Aprilia Diah Pramesti', category: 'VIP', pax: 2 },
+              defaultOpened: true,
+            })
+          )
+        )
+      );
+
+      assert.match(openedHtml, /\/images\/maroon-songket\/04-komponen-langit\.png/);
+      assert.match(openedHtml, /\/images\/maroon-songket\/05-komponen-gazebo\.png/);
+      assert.match(openedHtml, /\/images\/maroon-songket\/06-komponen-taman-sawah\.png/);
+      assert.match(openedHtml, /\/images\/maroon-songket\/07-stroke-arch\.png/);
+      assert.match(openedHtml, /\/images\/maroon-songket\/08-frame-bunga-foreground\.png/);
+      assert.match(openedHtml, /\/images\/maroon-songket\/bunga-01\.png/);
+      assert.match(openedHtml, /\/images\/maroon-songket\/bunga-03\.png/);
+      assert.match(openedHtml, /data-ms-parallax="-0\.06"/);
+      assert.match(openedHtml, /data-ms-parallax="-0\.14"/);
+      assert.match(openedHtml, /data-ms-parallax="-0\.22"/);
+      assert.match(openedHtml, /data-ms-parallax="-0\.16"/);
+      assert.match(openedHtml, /data-ms-parallax="-0\.28"/);
+      assert.match(openedHtml, /Aprilia Diah Pramesti/);
+      assert.match(openedHtml, /Groom &amp; Bride/);
+      assert.match(openedHtml, /Save The Date/);
+      assert.match(openedHtml, /Love Story/);
+      assert.match(openedHtml, /Our Moments/);
+      assert.match(openedHtml, /Wedding Gift/);
+      assert.match(openedHtml, /Konfirmasi Transfer/);
+      assert.match(openedHtml, /Wishes/);
+      assert.match(openedHtml, /SAMSKARA X STORY TAMUVA/);
+      assert.doesNotMatch(openedHtml, /HUBUNGI KAMI/);
+      assert.doesNotMatch(openedHtml, /samskara\.createed|samskara_created/);
+      assert.doesNotMatch(openedHtml.toLowerCase(), /invisimple/);
+      assert.match(openedHtml, /data-motion-section="hero"[^>]*data-motion-direction="down"/);
+      assert.match(openedHtml, /data-motion-section="couple"[^>]*data-motion-direction="left"/);
+      assert.match(openedHtml, /data-motion-section="events"[^>]*data-motion-direction="right"/);
+      assert.match(openedHtml, /data-motion-section="stories"[^>]*data-motion-direction="left"/);
+      assert.match(openedHtml, /data-motion-section="closing"[^>]*data-motion-direction="up"/);
+    });
+  });
+
+  describe('9. Full-Screen Fast-Scan QR Check-In Across All Templates', () => {
+    it('renders FullScreenQrModal via InvitationFloatingControls when opened across any template', () => {
+      assert.equal(typeof FullScreenQrModal, 'function');
+
+      const controlsHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(InvitationFloatingControls, {
+          isOpened: true,
+          showQr: true,
+          isOpen: true,
+          qrValue: 'https://app.tamuva.com/events/demo/checkin',
+          guestName: 'Aprilia Diah Pramesti',
+          guestCategory: 'VIP',
+          guestPax: 2,
+          theme: 'maroon',
+        })
+      );
+
+      assert.match(controlsHtml, /role="dialog"/);
+      assert.match(controlsHtml, /aria-label="QR Check-In Tamu"/);
+      assert.match(controlsHtml, /bg-white text-black/);
+      assert.match(controlsHtml, /max-height:62vh/);
+      assert.match(controlsHtml, /Aprilia Diah Pramesti/);
+      assert.match(controlsHtml, /VIP QR Check-In Tamu/);
+      assert.match(controlsHtml, /Arahkan QR Code ini ke scanner petugas registrasi/);
+      assert.match(controlsHtml, /Tutup QR Code/);
+
+      // Grup guest hides QR floating button & modal even if isOpen=true
+      const grupHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(InvitationFloatingControls, {
+          isOpened: true,
+          showQr: true,
+          isOpen: true,
+          qrValue: 'https://app.tamuva.com/events/demo/checkin',
+          guestName: 'Keluarga Besar',
+          guestCategory: 'Grup',
+        })
+      );
+      assert.doesNotMatch(grupHtml, /aria-label="QR Check-In Tamu"/);
+      assert.doesNotMatch(grupHtml, /aria-label="QR Code Tamu"/);
+    });
+
+    it('replaces floating QR and Wishes QR Pass in MaroonSongketTheme with QR Check-In button below scroll icon', () => {
+      const inv = makeInvitation({
+        templateCode: 'maroon-songket',
+        baseLayout: 'maroon-songket',
+      });
+
+      const maroonWithQr = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: inv },
+            React.createElement(MaroonSongketTheme, {
+              invitation: inv,
+              guest: { name: 'Budi Santoso', category: 'VIP', pax: 2 },
+              defaultOpened: true,
+            })
+          )
+        )
+      );
+
+      assert.doesNotMatch(maroonWithQr, /QR Check-In Pass/);
+      assert.doesNotMatch(maroonWithQr, /aria-label="QR Code Tamu"/);
+      assert.match(maroonWithQr, /QR Check-In/);
+      assert.ok(
+        maroonWithQr.indexOf('ms-wheel-dot') < maroonWithQr.indexOf('QR Check-In')
+      );
+      assert.doesNotMatch(maroonWithQr, /height="128"/);
+
+      const draperyInv = makeInvitation({
+        templateCode: 'drapery-pink',
+        baseLayout: 'drapery-pink',
+      });
+      const draperyWithQr = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: draperyInv },
+            React.createElement(DraperyPinkTheme, {
+              invitation: draperyInv,
+              guest: { name: 'Budi Santoso', category: 'VIP', pax: 2 },
+              defaultOpened: true,
+            })
+          )
+        )
+      );
+
+      assert.match(draperyWithQr, /Tampilkan QR Check-In/);
+      assert.match(draperyWithQr, /aria-label="QR Code Tamu"/);
+      assert.doesNotMatch(draperyWithQr, /height="128"/);
+
+      // Hide QR Pass when showQr=false or Grup category
+      const invNoQr = makeInvitation({
+        templateCode: 'maroon-songket',
+        baseLayout: 'maroon-songket',
+        contentOverrides: { showQr: false },
+      });
+      const hiddenQrHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: invNoQr },
+            React.createElement(MaroonSongketTheme, {
+              invitation: invNoQr,
+              guest: { name: 'Budi Santoso', category: 'VIP', pax: 2 },
+              defaultOpened: true,
+            })
+          )
+        )
+      );
+      assert.doesNotMatch(hiddenQrHtml, /Tampilkan QR Check-In/);
+      assert.doesNotMatch(hiddenQrHtml, /aria-label="QR Code Tamu"/);
     });
   });
 });

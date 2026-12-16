@@ -12,6 +12,7 @@ import { KembarMayangTheme } from './templates/KembarMayangTheme';
 import { NoirVelvetTheme } from './templates/NoirVelvetTheme';
 import { DraperyPinkTheme } from './templates/DraperyPinkTheme';
 import { BurgundyGalaTheme } from './templates/BurgundyGalaTheme';
+import { MaroonSongketTheme } from './templates/MaroonSongketTheme';
 import { CustomThemeBuilder } from './templates/CustomThemeBuilder';
 
 /**
@@ -173,6 +174,17 @@ export const TEMPLATE_REGISTRY = {
     code: 'burgundy-gala',
     name: 'Burgundy Gala Envelope',
     component: BurgundyGalaTheme,
+  },
+  // 14. Maharani Songket & Maroon Peony - Heritage Arch, Songket Gold & Romantic Peony
+  'maroon-songket': {
+    code: 'maroon-songket',
+    name: 'Maharani Songket & Maroon Peony',
+    component: MaroonSongketTheme,
+  },
+  'maharani-songket': {
+    code: 'maroon-songket',
+    name: 'Maharani Songket & Maroon Peony',
+    component: MaroonSongketTheme,
   },
   'custom-builder': {
     code: 'custom-builder',

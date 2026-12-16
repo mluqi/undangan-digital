@@ -16,7 +16,6 @@ import {
   Sparkles,
   MessageCircle,
 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
 import { GalleryLightbox } from '../GalleryLightbox';
 import { InvitationFloatingControls } from '../InvitationFloatingControls';
 import { DesktopSidePanel } from '../DesktopSidePanel';
@@ -141,6 +140,7 @@ export const DraperyPinkTheme = ({
   });
 
   const [rsvpPage, setRsvpPage] = useState(1);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   const dateBadge = useMemo(() => parseDateBadge(d.akad?.tanggal), [d.akad?.tanggal]);
 
@@ -1255,24 +1255,34 @@ export const DraperyPinkTheme = ({
               )}
             </Reveal>
 
-            {/* QR Check-In Card (hanya tampil bila d.showQr aktif & bukan Grup) */}
-            {d.showQr && (
+            {/* QR Check-In Card Trigger (Full-Screen Fast-Scan Modal) */}
+            {d.showQr && d.qrValue && (
               <Reveal
                 variant="zoom-in"
                 delay={150}
-                className="relative z-10 w-full max-w-[340px] mx-auto mt-6 rounded-2xl bg-[#fdf9f6]/95 border border-[#68333e]/25 p-5 text-center shadow-md space-y-2"
+                className="relative z-10 w-full max-w-[340px] mx-auto mt-6 rounded-2xl bg-[#fdf9f6]/95 border border-[#68333e]/25 p-5 text-center shadow-md space-y-3"
               >
                 <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a96d79]">
                   <QrCode className="w-3.5 h-3.5" />
                   <span>QR Check-In Pass</span>
                 </div>
-                <div className="p-2.5 bg-white rounded-xl inline-block border border-[#e6ddcb] shadow-xs">
-                  <QRCodeSVG value={d.qrValue} size={128} level="M" includeMargin={false} />
+                <div>
+                  <p className="text-[14px] font-bold text-[#3b181f]">{d.guestName}</p>
+                  <p className="text-[11px] font-semibold text-[#68333e]/80 mt-0.5">
+                    {d.guestCategory} • {d.guestPax} Tamu
+                  </p>
                 </div>
-                <p className="text-[13px] font-bold text-[#3b181f]">{d.guestName}</p>
                 <p className="text-[11px] text-[#68333e]/80">
-                  Tunjukkan QR Code ini kepada petugas penerima tamu di lokasi acara.
+                  Tunjukkan QR Code layar penuh kepada petugas penerima tamu di lokasi acara.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setQrModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em] bg-[#68333e] hover:bg-[#522630] text-[#fdf9f6] shadow-md transition-transform hover:scale-[1.02] active:scale-95 cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Tampilkan QR Check-In</span>
+                </button>
               </Reveal>
             )}
           </section>
@@ -1563,12 +1573,17 @@ export const DraperyPinkTheme = ({
           isOpened={d.isOpened}
           guest={guest}
           guestName={d.guestName}
+          guestCategory={d.guestCategory}
+          guestPax={d.guestPax}
           qrValue={d.qrValue}
           showQr={d.showQr}
+          theme="maroon"
           invitationTitle={
             d.showSecondPerson !== false ? `${d.brideShort} & ${d.groomShort}` : d.groomShort
           }
           accentColor="#68333e"
+          isOpen={qrModalOpen}
+          onOpenChange={setQrModalOpen}
         />
 
         <GalleryLightbox

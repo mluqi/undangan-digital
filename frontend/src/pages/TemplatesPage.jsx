@@ -77,6 +77,8 @@ const BUILTIN_ENGINE_CODES = [
   'drapery-pink',
   'lynk-drapery-pink',
   'burgundy-gala',
+  'maroon-songket',
+  'maharani-songket',
   'botanical-elegance',
   'crimson-gold',
   'lavender-mist',
@@ -96,6 +98,7 @@ const ENGINE_LAYOUT_OPTIONS = [
   { value: '__builtin__', label: 'Kerangka JSX Asli Kode Template (Khusus Template Bawaan)' },
   { value: 'forest-tropical', label: 'Kerangka Bawaan: Forest Tropical (Opening Video Hutan)' },
   { value: 'burgundy-gala', label: 'Kerangka Bawaan: Burgundy Gala Envelope (Acara & Seat Plan)' },
+  { value: 'maroon-songket', label: 'Kerangka Bawaan: Maharani Songket & Maroon Peony (Heritage Arch)' },
   { value: 'drapery-pink', label: 'Kerangka Bawaan: Drapery Pink & Amplop' },
   { value: 'noir-velvet', label: 'Kerangka Bawaan: Noir Velvet Sinematik' },
   { value: 'mildness', label: 'Kerangka Bawaan: Mildness Classic' },
@@ -3658,6 +3661,26 @@ export const TemplatesPage = () => {
                             }`}
                           >
                             Pakai Video Hutan (/videos/forest-intro.mp4)
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDefaultContent((prev) => ({
+                                ...prev,
+                                introVideoUrl: '/videos/maroon-songket-opening.mp4',
+                                packageTier: prev.packageTier || 'signature',
+                              }));
+                              setPreviewIsOpened(false);
+                              setPreviewRenderKey((k) => k + 1);
+                            }}
+                            className={`px-2.5 py-1 rounded-md text-[10px] font-semibold border cursor-pointer ${
+                              defaultContent.introVideoUrl === '/videos/maroon-songket-opening.mp4'
+                                ? 'bg-[#550000] text-white border-[#550000]'
+                                : 'bg-white text-[#550000] border-rose-200 hover:border-[#550000]/50'
+                            }`}
+                          >
+                            Pakai Video Burgundy (/videos/maroon-songket-opening.mp4)
                           </button>
 
                           {defaultContent.introVideoUrl && (

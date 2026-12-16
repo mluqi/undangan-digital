@@ -128,6 +128,15 @@ module.exports = {
         created_at: new Date(),
         updated_at: new Date(),
       },
+      {
+        id: 14,
+        template_code: 'maroon-songket',
+        name: 'Maharani Songket & Maroon Peony',
+        thumbnail_url: '/images/maroon-songket/09-komposit-akhir-referensi.png',
+        is_active: true,
+        created_at: new Date(),
+        updated_at: new Date(),
+      },
     ]);
 
     // 2. Seed Invitations

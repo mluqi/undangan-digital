@@ -180,6 +180,8 @@ class InvitationService {
         'drapery-pink': 'drapery-pink',
         'lynk-drapery-pink': 'drapery-pink',
         'jawa-kembar-mayang': 'jawa-kembar-mayang',
+        'maroon-songket': 'maroon-songket',
+        'maharani-songket': 'maroon-songket',
       };
       const cleanSlug = slug.toLowerCase().trim();
       const mappedCode = templateAliasMap[cleanSlug] || cleanSlug;

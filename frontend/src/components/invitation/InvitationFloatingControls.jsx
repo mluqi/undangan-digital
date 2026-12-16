@@ -5,11 +5,112 @@ import {
   X,
   ChevronUp,
   Crown,
-  Check,
-  Copy,
-  Sparkles,
-  ExternalLink,
 } from 'lucide-react';
+
+/**
+ * MODAL LAYAR PENUH QR CHECK-IN (OPTIMASI FAST-SCAN KONTRAST TINGGI)
+ * Dipakai seragam di seluruh template undangan agar QR Code mudah dipindai
+ * langsung oleh scanner petugas registrasi di pintu masuk acara.
+ */
+export const FullScreenQrModal = ({
+  isOpen,
+  onClose,
+  qrValue,
+  guestName = 'Tamu Undangan',
+  guestCategory = 'Reguler',
+  guestPax = 1,
+}) => {
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const normalizedCat = (guestCategory || 'Reguler').trim();
+  const isVvip = normalizedCat.toUpperCase() === 'VVIP';
+  const isVip = isVvip || normalizedCat.toUpperCase() === 'VIP';
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="QR Check-In Tamu"
+      className="fixed inset-0 z-[80] bg-white text-black flex flex-col justify-between p-5 sm:p-8 select-none animate-in fade-in-0 duration-200"
+      onClick={onClose}
+    >
+      {/* Header Info */}
+      <div
+        className="flex items-start justify-between gap-3 shrink-0"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="text-left min-w-0">
+          <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.24em] text-[#6B1228]">
+            {isVip && <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+            <span>
+              {isVvip ? 'VVIP QR Check-In Tamu' : isVip ? 'VIP QR Check-In Tamu' : 'QR Check-In Tamu'}
+            </span>
+          </p>
+          {guestName && (
+            <h3 className="font-cinzel text-lg sm:text-xl font-bold text-black truncate mt-0.5">
+              {guestName}
+            </h3>
+          )}
+          <p className="text-xs font-semibold text-neutral-600 mt-0.5">
+            {normalizedCat} • {guestPax} Tamu
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Tutup QR Check-In"
+          className="p-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-black transition-colors cursor-pointer shrink-0"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Huge Full-Width High-Contrast QR Code (Fast Scan Optimized) */}
+      <div
+        className="flex-1 flex flex-col items-center justify-center py-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="w-full max-w-[420px] flex items-center justify-center p-3 sm:p-5 bg-white">
+          <QRCodeSVG
+            value={qrValue || 'https://undangan.id/checkin'}
+            size={380}
+            level="L"
+            includeMargin={true}
+            bgColor="#FFFFFF"
+            fgColor="#000000"
+            style={{ width: '100%', height: 'auto', maxHeight: '62vh' }}
+          />
+        </div>
+        <p className="text-xs text-neutral-600 text-center max-w-xs mt-2">
+          Arahkan QR Code ini ke scanner petugas registrasi di pintu masuk.
+        </p>
+      </div>
+
+      {/* Bottom Close Action */}
+      <div
+        className="shrink-0 flex justify-center pt-2"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full max-w-xs py-3 rounded-full bg-[#3B0A17] hover:bg-[#521022] text-white text-xs font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
+        >
+          Tutup QR Code
+        </button>
+      </div>
+    </div>
+  );
+};
 
 /**
  * FLOATING CONTROLS FOR DIGITAL INVITATION
@@ -43,7 +144,6 @@ export const InvitationFloatingControls = ({
     if (setExternalIsOpen) setExternalIsOpen(val);
   };
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
   const widgetRef = useRef(null);
 
   // Monitor scroll untuk menampilkan / menyembunyikan tombol scroll to top
@@ -82,14 +182,6 @@ export const InvitationFloatingControls = ({
       scrollableParent.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Copy kode QR ke clipboard
-  const handleCopyCode = () => {
-    if (!qrValue) return;
-    navigator.clipboard.writeText(qrValue);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
   };
 
   if (!isOpened) return null;
@@ -202,13 +294,41 @@ export const InvitationFloatingControls = ({
 
   const style = getThemeStyles();
 
+  const hasFloatingQr = canShowQr && showQrFloater && theme !== 'forest';
+
   return (
     <div ref={widgetRef} className="pointer-events-auto">
       {/* ============================================================== */}
-      {/* 1. FLOATER QR CODE TAMU VERTIKAL (MUNCUL BERSAMAAN SCROLL TOP) */}
+      {/* 1. FLOATER SCROLL TO TOP DI ATAS FLOATING QR & TOMBOL MUSIK    */}
       {/* ============================================================== */}
-      {canShowQr && showQrFloater && theme !== 'forest' && showScrollTop && (
-        <div className="fixed bottom-[8rem] right-4 sm:bottom-[8.25rem] sm:right-6 z-40 select-none animate-in fade-in-0 zoom-in-95 duration-300">
+      {showScrollTop && (
+        <div
+          className={`fixed right-4 sm:right-6 z-40 animate-in fade-in-0 zoom-in-95 duration-200 transition-all ${
+            hasFloatingQr
+              ? 'bottom-[12.5rem] sm:bottom-[13rem]'
+              : 'bottom-[4.75rem] sm:bottom-[5rem]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleScrollToTop}
+            className={`w-11 h-11 rounded-full flex items-center justify-center ${style.bg} ${style.border} border shadow-[0_4px_20px_rgba(0,0,0,0.4)] backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95 group`}
+            title="Kembali ke Bagian Paling Atas"
+            aria-label="Scroll ke atas"
+          >
+            <ChevronUp
+              className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-0.5"
+              style={{ color: accentColor }}
+            />
+          </button>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* 2. FLOATER QR CODE TAMU VERTIKAL (DI BAWAH ICON SCROLL)        */}
+      {/* ============================================================== */}
+      {hasFloatingQr && (
+        <div className="fixed bottom-[4.75rem] right-4 sm:bottom-[5rem] sm:right-6 z-40 select-none animate-in fade-in-0 zoom-in-95 duration-300 transition-all">
           <div className="relative group">
             {/* Subtle glowing halo on floater */}
             <div
@@ -255,136 +375,16 @@ export const InvitationFloatingControls = ({
       )}
 
       {/* ============================================================== */}
-      {/* 2. FLOATER SCROLL TO TOP DI ATAS TOMBOL MUSIK                 */}
+      {/* 3. MODAL FULL-SCREEN QR CODE TAMU (FAST-SCAN KONTRAST TINGGI)  */}
       {/* ============================================================== */}
-      {showScrollTop && (
-        <div className="fixed bottom-[4.5rem] right-4 sm:bottom-[4.75rem] sm:right-6 z-40 animate-in fade-in-0 zoom-in-95 duration-200">
-          <button
-            type="button"
-            onClick={handleScrollToTop}
-            className={`w-11 h-11 rounded-full flex items-center justify-center ${style.bg} ${style.border} border shadow-[0_4px_20px_rgba(0,0,0,0.4)] backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95 group`}
-            title="Kembali ke Bagian Paling Atas"
-            aria-label="Scroll ke atas"
-          >
-            <ChevronUp
-              className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-0.5"
-              style={{ color: accentColor }}
-            />
-          </button>
-        </div>
-      )}
-
-      {/* ============================================================== */}
-      {/* 3. MODAL INFORMASI QR CODE TAMU (POPUP KARTU VIP CHECK-IN)     */}
-      {/* ============================================================== */}
-      {canShowQr && isQrModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in-0 duration-200"
-          onClick={() => setIsQrModalOpen(false)}
-        >
-          <div
-            className={`relative w-full max-w-sm rounded-3xl ${style.modalBg} ${style.modalBorder} border p-6 text-center shadow-[0_0_50px_rgba(0,0,0,0.85)] overflow-hidden animate-in zoom-in-95 duration-200`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => setIsQrModalOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-              title="Tutup"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            {/* Ambient theme glow */}
-            <div
-              className={`absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 ${style.modalGlow} rounded-full blur-3xl pointer-events-none`}
-            />
-
-            {/* Header Badge */}
-            <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-sans font-semibold uppercase tracking-widest mt-1 mb-3 ${style.modalBadgeBg}`}
-            >
-              <Crown className="w-3.5 h-3.5" />
-              <span>{isVvip ? 'VVIP Guest Pass' : isVip ? 'VIP Guest Pass' : 'Kartu Akses Tamu'}</span>
-            </div>
-
-            <h3 className="text-xl font-bold font-serif-theme text-white mb-1">
-              QR Code Check-In
-            </h3>
-            <p className="text-xs font-sans text-stone-300/80 mb-5 leading-relaxed">
-              Tunjukkan QR Code ini kepada penerima tamu saat tiba di lokasi untuk proses check-in cepat.
-            </p>
-
-            {/* QR Code Container */}
-            <div
-              className={`inline-block p-4 rounded-2xl bg-white ${style.qrShadow} mb-4`}
-            >
-              <QRCodeSVG
-                value={qrValue || 'https://undangan.id/checkin'}
-                size={170}
-                level="H"
-                includeMargin={false}
-              />
-            </div>
-
-            {/* Tamu Info Card */}
-            <div
-              className={`p-3.5 rounded-2xl ${style.infoCardBg} border text-center font-sans space-y-1 mb-4`}
-            >
-              <p className="text-[11px] text-stone-400 uppercase tracking-wider">
-                Nama Tamu Undangan
-              </p>
-              <h4 className="text-base font-bold text-white tracking-wide">
-                {guestName}
-              </h4>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                    isVip
-                      ? `${style.badgeBg} ${style.badgeText} border-current/30`
-                      : 'bg-stone-800 text-stone-300 border-stone-700'
-                  }`}
-                >
-                  {guestCategory}
-                </span>
-                <span className="text-[10px] text-stone-400">
-                  • Reservasi: {guestPax} Pax
-                </span>
-              </div>
-            </div>
-
-            {/* Actions: Copy or Close */}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="flex-1 py-2.5 px-3 rounded-xl text-xs font-sans font-semibold bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-white/15 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Kode Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 text-stone-400" />
-                    <span>Salin Kode QR</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsQrModalOpen(false)}
-                className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-sans font-semibold ${style.btnPrimary} shadow-md hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer`}
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <FullScreenQrModal
+        isOpen={Boolean(canShowQr && isQrModalOpen)}
+        onClose={() => setIsQrModalOpen(false)}
+        qrValue={qrValue}
+        guestName={guestName}
+        guestCategory={guestCategory}
+        guestPax={guestPax}
+      />
     </div>
   );
 };
