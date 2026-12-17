@@ -16,6 +16,7 @@ const TEMPLATE_STYLE_FALLBACK = {
   "noir-velvet": "modern",
   "drapery-pink": "modern",
   "maroon-songket": "tradisional",
+  "pendopo-merak": "tradisional",
 };
 
 const EVENT_CATEGORY_KEYS = ["wedding", "engagement", "birthday", "event"];
@@ -190,6 +191,73 @@ class TemplateService {
               "/videos/maroon-songket-opening.mp4",
             footerText:
               maroonTmpl.default_content_json?.footerText ||
+              "SAMSKARA X STORY TAMUVA",
+          },
+        })
+        .catch(() => {});
+    }
+
+    // Pastikan template heritage Pendopo Joglo & Merak Keraton otomatis terdaftar di DB
+    const [pendopoTmpl] = await Template.findOrCreate({
+      where: { template_code: "pendopo-merak" },
+      defaults: {
+        name: "Pendopo Joglo & Merak Keraton",
+        thumbnail_url: "/images/pendopo-merak/02-pendopo-joglo-penuh.png",
+        is_active: true,
+        default_content_json: {
+          templateEventType: "wedding",
+          eventType: "wedding",
+          styleCategory: "tradisional",
+          packageTier: "signature",
+          tag: "Heritage Joglo",
+          introVideoUrl: "/videos/pendopo-merak-opening.mp4",
+          footerText: "SAMSKARA X STORY TAMUVA",
+          judulPembuka: "The Wedding Of",
+          judulGaleri: "Momen Bahagia",
+          judulKisah: "Kisah Cinta Kami",
+          judulKado: "Wedding Gift",
+          judulRsvp: "Doa & Ucapan",
+          subjudulRsvp:
+            "Kirimkan doa restu serta konfirmasi kehadiran Anda di hari bahagia kami.",
+          dresscodeTitle: "Dresscode",
+          dresscodeText:
+            "Dengan penuh hormat kami menganjurkan para tamu undangan mengenakan busana bernuansa warna berikut.",
+          dresscodeColors: ["#8F2426", "#4E6B56", "#B6965E", "#F5EFE2"],
+          motionDirection: "up",
+          motionDuration: 0.85,
+          motionSections: {
+            hero: "down",
+            couple: "left",
+            events: "right",
+            stories: "left",
+            gallery: "up",
+            gift: "up",
+            rsvp: "up",
+            closing: "up",
+          },
+        },
+      },
+    }).catch(() => [null]);
+
+    if (
+      pendopoTmpl &&
+      (pendopoTmpl.thumbnail_url === "/images/defaults/couple-cover.jpg" ||
+        !pendopoTmpl.default_content_json?.introVideoUrl ||
+        !pendopoTmpl.default_content_json?.footerText)
+    ) {
+      await pendopoTmpl
+        .update({
+          thumbnail_url:
+            pendopoTmpl.thumbnail_url === "/images/defaults/couple-cover.jpg"
+              ? "/images/pendopo-merak/02-pendopo-joglo-penuh.png"
+              : pendopoTmpl.thumbnail_url,
+          default_content_json: {
+            ...(pendopoTmpl.default_content_json || {}),
+            introVideoUrl:
+              pendopoTmpl.default_content_json?.introVideoUrl ||
+              "/videos/pendopo-merak-opening.mp4",
+            footerText:
+              pendopoTmpl.default_content_json?.footerText ||
               "SAMSKARA X STORY TAMUVA",
           },
         })

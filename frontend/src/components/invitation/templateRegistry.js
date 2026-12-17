@@ -13,6 +13,7 @@ import { NoirVelvetTheme } from './templates/NoirVelvetTheme';
 import { DraperyPinkTheme } from './templates/DraperyPinkTheme';
 import { BurgundyGalaTheme } from './templates/BurgundyGalaTheme';
 import { MaroonSongketTheme } from './templates/MaroonSongketTheme';
+import { PendopoMerakTheme } from './templates/PendopoMerakTheme';
 import { CustomThemeBuilder } from './templates/CustomThemeBuilder';
 
 /**
@@ -185,6 +186,17 @@ export const TEMPLATE_REGISTRY = {
     code: 'maroon-songket',
     name: 'Maharani Songket & Maroon Peony',
     component: MaroonSongketTheme,
+  },
+  // 15. Pendopo Joglo & Merak Keraton - Gebyok Envelope Opening Video, Crimson Pendopo & White Lotus Garden
+  'pendopo-merak': {
+    code: 'pendopo-merak',
+    name: 'Pendopo Joglo & Merak Keraton',
+    component: PendopoMerakTheme,
+  },
+  'joglo-merak': {
+    code: 'pendopo-merak',
+    name: 'Pendopo Joglo & Merak Keraton',
+    component: PendopoMerakTheme,
   },
   'custom-builder': {
     code: 'custom-builder',

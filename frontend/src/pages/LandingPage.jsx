@@ -74,6 +74,7 @@ const TEMPLATE_META_BY_CODE = {
   "noir-velvet": { category: "modern", tag: "Cinematic Video" },
   "drapery-pink": { category: "modern", tag: "Romantic Lace" },
   "maroon-songket": { category: "tradisional", tag: "Heritage Maroon" },
+  "pendopo-merak": { category: "tradisional", tag: "Heritage Joglo" },
 };
 
 const DEFAULT_DB_TEMPLATES = [
@@ -214,6 +215,15 @@ const DEFAULT_DB_TEMPLATES = [
     category: "tradisional",
     tag: "Heritage Maroon",
     image: "/images/maroon-songket/09-komposit-akhir-referensi.png",
+  },
+  {
+    id: 15,
+    no: "15",
+    code: "pendopo-merak",
+    name: "Pendopo Joglo & Merak Keraton",
+    category: "tradisional",
+    tag: "Heritage Joglo",
+    image: "/images/pendopo-merak/02-pendopo-joglo-penuh.png",
   },
 ];
 

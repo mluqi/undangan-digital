@@ -79,6 +79,8 @@ const BUILTIN_ENGINE_CODES = [
   'burgundy-gala',
   'maroon-songket',
   'maharani-songket',
+  'pendopo-merak',
+  'joglo-merak',
   'botanical-elegance',
   'crimson-gold',
   'lavender-mist',
@@ -99,6 +101,7 @@ const ENGINE_LAYOUT_OPTIONS = [
   { value: 'forest-tropical', label: 'Kerangka Bawaan: Forest Tropical (Opening Video Hutan)' },
   { value: 'burgundy-gala', label: 'Kerangka Bawaan: Burgundy Gala Envelope (Acara & Seat Plan)' },
   { value: 'maroon-songket', label: 'Kerangka Bawaan: Maharani Songket & Maroon Peony (Heritage Arch)' },
+  { value: 'pendopo-merak', label: 'Kerangka Bawaan: Pendopo Joglo & Merak Keraton (Opening Gebyok)' },
   { value: 'drapery-pink', label: 'Kerangka Bawaan: Drapery Pink & Amplop' },
   { value: 'noir-velvet', label: 'Kerangka Bawaan: Noir Velvet Sinematik' },
   { value: 'mildness', label: 'Kerangka Bawaan: Mildness Classic' },
@@ -3681,6 +3684,26 @@ export const TemplatesPage = () => {
                             }`}
                           >
                             Pakai Video Burgundy (/videos/maroon-songket-opening.mp4)
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDefaultContent((prev) => ({
+                                ...prev,
+                                introVideoUrl: '/videos/pendopo-merak-opening.mp4',
+                                packageTier: prev.packageTier || 'signature',
+                              }));
+                              setPreviewIsOpened(false);
+                              setPreviewRenderKey((k) => k + 1);
+                            }}
+                            className={`px-2.5 py-1 rounded-md text-[10px] font-semibold border cursor-pointer ${
+                              defaultContent.introVideoUrl === '/videos/pendopo-merak-opening.mp4'
+                                ? 'bg-[#8F2426] text-white border-[#8F2426]'
+                                : 'bg-white text-[#8F2426] border-amber-300 hover:border-[#8F2426]/60'
+                            }`}
+                          >
+                            Pakai Video Pendopo Merak (/videos/pendopo-merak-opening.mp4)
                           </button>
 
                           {defaultContent.introVideoUrl && (

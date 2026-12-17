@@ -182,6 +182,8 @@ class InvitationService {
         'jawa-kembar-mayang': 'jawa-kembar-mayang',
         'maroon-songket': 'maroon-songket',
         'maharani-songket': 'maroon-songket',
+        'pendopo-merak': 'pendopo-merak',
+        'joglo-merak': 'pendopo-merak',
       };
       const cleanSlug = slug.toLowerCase().trim();
       const mappedCode = templateAliasMap[cleanSlug] || cleanSlug;
