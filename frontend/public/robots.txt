@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+Disallow: /invitations/
+
+Sitemap: https://www.samskara.my.id/sitemap.xml
