@@ -206,6 +206,7 @@ export const InvitationDetailPage = ({
     backgroundVideoUrl: '',
     preweddingVideoUrl: '',
     fotoPenutup: '',
+    fotoArRum: '',
     tanggalAkadISO: '',
     judulPembuka: '',
     catatanCover: '',
@@ -251,6 +252,8 @@ export const InvitationDetailPage = ({
   const [isUploadingWhatsapp, setIsUploadingWhatsapp] = useState(false);
   const [isUploadingGroom, setIsUploadingGroom] = useState(false);
   const [isUploadingBride, setIsUploadingBride] = useState(false);
+  const [isUploadingArRum, setIsUploadingArRum] = useState(false);
+  const [uploadingStoryPhotoIdx, setUploadingStoryPhotoIdx] = useState(null);
   const [isUploadingClosing, setIsUploadingClosing] = useState(false);
   const [isUploadingSeatPlan, setIsUploadingSeatPlan] = useState(false);
   const [isUploadingBgVideo, setIsUploadingBgVideo] = useState(false);
@@ -264,6 +267,7 @@ export const InvitationDetailPage = ({
   const whatsappFileInputRef = useRef(null);
   const groomFileInputRef = useRef(null);
   const brideFileInputRef = useRef(null);
+  const arRumFileInputRef = useRef(null);
   const closingFileInputRef = useRef(null);
   const seatPlanFileInputRef = useRef(null);
   const bgVideoFileInputRef = useRef(null);
@@ -297,8 +301,34 @@ export const InvitationDetailPage = ({
         tahun: new Date().getFullYear().toString(),
         judul: '',
         cerita: '',
+        image: '',
       },
     ]);
+  };
+
+  const handleUploadStoryPhoto = async (e, index) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingStoryPhotoIdx(index);
+    try {
+      const res = await invitationService.uploadPhoto(invitationId, file, 'story');
+      if (res?.data?.url) {
+        setLoveStories((prev) => {
+          const next = [...prev];
+          next[index] = { ...next[index], image: res.data.url };
+          return next;
+        });
+        toast.success(
+          `Foto Momen #${index + 1} berhasil diupload ke /uploads/${invitation?.slug}/covers/`
+        );
+      }
+    } catch (err) {
+      console.error('Error upload story photo:', err);
+      toast.error(err.message || 'Gagal mengupload foto momen kisah.');
+    } finally {
+      setUploadingStoryPhotoIdx(null);
+      e.target.value = '';
+    }
   };
 
   const handleUpdateStory = (index, field, value) => {
@@ -339,6 +369,7 @@ export const InvitationDetailPage = ({
     if (type === 'whatsapp') setIsUploadingWhatsapp(true);
     if (type === 'groom') setIsUploadingGroom(true);
     if (type === 'bride') setIsUploadingBride(true);
+    if (type === 'arrum') setIsUploadingArRum(true);
     if (type === 'closing') setIsUploadingClosing(true);
     if (type === 'seatplan') setIsUploadingSeatPlan(true);
 
@@ -349,6 +380,9 @@ export const InvitationDetailPage = ({
         if (type === 'whatsapp') setFotoWhatsapp(res.data.url);
         if (type === 'groom') setFotoPria(res.data.url);
         if (type === 'bride') setFotoWanita(res.data.url);
+        if (type === 'arrum') {
+          setSettingsForm((prev) => ({ ...prev, fotoArRum: res.data.url }));
+        }
         if (type === 'closing') {
           setSettingsForm((prev) => ({ ...prev, fotoPenutup: res.data.url }));
         }
@@ -365,6 +399,7 @@ export const InvitationDetailPage = ({
       if (type === 'whatsapp') setIsUploadingWhatsapp(false);
       if (type === 'groom') setIsUploadingGroom(false);
       if (type === 'bride') setIsUploadingBride(false);
+      if (type === 'arrum') setIsUploadingArRum(false);
       if (type === 'closing') setIsUploadingClosing(false);
       if (type === 'seatplan') setIsUploadingSeatPlan(false);
       e.target.value = '';
@@ -509,6 +544,10 @@ export const InvitationDetailPage = ({
         backgroundVideoUrl: c.backgroundVideoUrl || '',
         preweddingVideoUrl: c.preweddingVideoUrl || '',
         fotoPenutup: c.fotoPenutup || '',
+        fotoArRum:
+          c.templateOverrides?.[invData?.template?.template_code]?.fotoArRum ||
+          c.fotoArRum ||
+          '',
         tanggalAkadISO: c.tanggalAkadISO ? String(c.tanggalAkadISO).slice(0, 16) : '',
         judulPembuka: c.judulPembuka || '',
         catatanCover: c.catatanCover || '',
@@ -562,7 +601,7 @@ export const InvitationDetailPage = ({
       }
 
       // Populate love stories
-      if (c.kisah && Array.isArray(c.kisah) && c.kisah.length > 0) {
+      if (Array.isArray(c.kisah)) {
         setLoveStories(c.kisah);
       } else {
         setLoveStories([
@@ -1163,6 +1202,7 @@ export const InvitationDetailPage = ({
         backgroundVideoUrl: settingsForm.backgroundVideoUrl || undefined,
         preweddingVideoUrl: settingsForm.preweddingVideoUrl || undefined,
         fotoPenutup: settingsForm.fotoPenutup || undefined,
+        fotoArRum: settingsForm.fotoArRum || undefined,
         judulPembuka: settingsForm.judulPembuka || undefined,
         catatanCover: settingsForm.catatanCover || undefined,
         monogram: settingsForm.monogram || undefined,
@@ -1238,7 +1278,9 @@ export const InvitationDetailPage = ({
             alamat: settingsForm.resepsiAlamat || invitation?.content_json?.resepsi?.alamat || '',
             mapUrl: settingsForm.resepsiMapUrl || invitation?.content_json?.resepsi?.mapUrl || '',
           },
-          kisah: loveStories.filter((s) => s.judul?.trim() || s.cerita?.trim()),
+          kisah: loveStories.filter(
+            (s) => s.judul?.trim() || s.cerita?.trim() || s.image?.trim()
+          ),
           galeri: galleryPhotos,
           musicUrl: musicUrl,
           musicTitle: musicTitle,
@@ -1248,6 +1290,7 @@ export const InvitationDetailPage = ({
           backgroundVideoUrl: settingsForm.backgroundVideoUrl || undefined,
           preweddingVideoUrl: settingsForm.preweddingVideoUrl || undefined,
           fotoPenutup: settingsForm.fotoPenutup || undefined,
+          fotoArRum: settingsForm.fotoArRum || undefined,
           tanggalAkadISO: settingsForm.tanggalAkadISO
             ? settingsForm.tanggalAkadISO.length === 16
               ? `${settingsForm.tanggalAkadISO}:00+07:00`
@@ -1339,6 +1382,27 @@ export const InvitationDetailPage = ({
   const selectedGuestForPreview =
     guests.find((g) => g.id.toString() === selectedPreviewGuestId) ||
     (guests.length > 0 ? guests[0] : null);
+
+  const activeSelectedTemplate =
+    templates.find((t) => t.id?.toString() === settingsForm.template_id?.toString()) ||
+    invitation?.template;
+  const activeSelectedCode = String(
+    activeSelectedTemplate?.template_code || invitation?.template_code || ''
+  )
+    .toLowerCase()
+    .trim();
+  const activeSelectedBaseLayout = String(
+    invitation?.content_json?.baseLayout ||
+      activeSelectedTemplate?.default_content_json?.baseLayout ||
+      ''
+  )
+    .toLowerCase()
+    .trim();
+  const isMaroonSongketTheme =
+    activeSelectedCode === 'maroon-songket' ||
+    activeSelectedCode === 'maharani-songket' ||
+    activeSelectedBaseLayout === 'maroon-songket' ||
+    activeSelectedBaseLayout === 'maharani-songket';
 
   // Table columns for Guests
   const guestColumns = [
@@ -2065,6 +2129,7 @@ export const InvitationDetailPage = ({
                           backgroundVideoUrl: merged.backgroundVideoUrl || '',
                           preweddingVideoUrl: merged.preweddingVideoUrl || '',
                           fotoPenutup: merged.fotoPenutup || '',
+                          fotoArRum: merged.fotoArRum || '',
                           judulPembuka: merged.judulPembuka || '',
                           catatanCover: merged.catatanCover || '',
                           monogram: merged.monogram || '',
@@ -3101,6 +3166,154 @@ export const InvitationDetailPage = ({
                       value={story.cerita || ''}
                       onChange={(e) => handleUpdateStory(index, 'cerita', e.target.value)}
                     />
+
+                    {/* Custom Photo per Story Item (Khusus Tema Maroon Songket) */}
+                    {isMaroonSongketTheme && (() => {
+                      const rawStoryImg = String(story.image || '').trim();
+                      const isStoryImgHidden = rawStoryImg.toLowerCase() === 'none';
+                      const isStoryImgCustom = Boolean(rawStoryImg) && !isStoryImgHidden;
+                      const fallbackGalleryImg =
+                        galleryPhotos?.[index % (galleryPhotos?.length || 1)] ||
+                        fotoCover ||
+                        '/images/defaults/couple-cover.jpg';
+                      const storyPreviewImg = isStoryImgHidden
+                        ? ''
+                        : rawStoryImg || fallbackGalleryImg;
+                      const isUploadingThisStory = uploadingStoryPhotoIdx === index;
+
+                      return (
+                        <div className="pt-3 border-t border-rose-200/70 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <ImageIcon className="w-3.5 h-3.5 text-[#820000]" />
+                              <span className="text-xs font-bold text-[#550000]">
+                                Foto Momen #{index + 1}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#550000]/10 text-[#550000] border border-[#550000]/20">
+                                Khusus Maroon Songket
+                              </span>
+                            </div>
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                                isStoryImgHidden
+                                  ? 'bg-slate-200 text-slate-700'
+                                  : isStoryImgCustom
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {isStoryImgHidden
+                                ? 'Tanpa Foto'
+                                : isStoryImgCustom
+                                  ? 'Foto Custom'
+                                  : `Otomatis Galeri #${(index % Math.max(1, galleryPhotos.length)) + 1}`}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row items-start gap-3">
+                            <div className="w-full sm:w-40 aspect-[16/10] rounded-xl overflow-hidden border border-slate-300 bg-slate-200 shrink-0 flex items-center justify-center">
+                              {isStoryImgHidden ? (
+                                <span className="text-[11px] font-medium text-slate-500">
+                                  Foto Disembunyikan
+                                </span>
+                              ) : (
+                                <img
+                                  src={storyPreviewImg}
+                                  alt={story.judul || `Momen ${index + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              )}
+                            </div>
+
+                            <div className="flex-1 w-full space-y-2">
+                              <Input
+                                placeholder="Upload foto momen atau tempel URL gambar..."
+                                value={isStoryImgHidden ? '' : story.image || ''}
+                                onChange={(e) =>
+                                  handleUpdateStory(index, 'image', e.target.value)
+                                }
+                              />
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-[#550000] border border-[#550000]/30 cursor-pointer shadow-2xs transition">
+                                  <Upload className="w-3.5 h-3.5" />
+                                  <span>
+                                    {isUploadingThisStory ? 'Mengupload...' : 'Upload Foto Momen'}
+                                  </span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    disabled={isUploadingThisStory}
+                                    onChange={(e) => handleUploadStoryPhoto(e, index)}
+                                  />
+                                </label>
+
+                                {rawStoryImg && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-xs text-slate-600"
+                                    onClick={() => handleUpdateStory(index, 'image', '')}
+                                  >
+                                    Otomatis Galeri
+                                  </Button>
+                                )}
+
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  className="text-xs text-rose-700"
+                                  onClick={() =>
+                                    handleUpdateStory(
+                                      index,
+                                      'image',
+                                      isStoryImgHidden ? '' : 'none'
+                                    )
+                                  }
+                                >
+                                  {isStoryImgHidden ? 'Tampilkan Foto' : 'Tanpa Foto'}
+                                </Button>
+                              </div>
+
+                              {galleryPhotos.length > 0 && (
+                                <div className="pt-1 space-y-1">
+                                  <span className="block text-[10.5px] font-medium text-slate-500">
+                                    Atau pilih cepat dari Galeri Prewedding:
+                                  </span>
+                                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                                    {galleryPhotos.map((gUrl, gIdx) => {
+                                      const isPicked = story.image === gUrl;
+                                      return (
+                                        <button
+                                          key={`${gUrl}-${gIdx}`}
+                                          type="button"
+                                          onClick={() => handleUpdateStory(index, 'image', gUrl)}
+                                          title={`Pakai Foto Galeri #${gIdx + 1}`}
+                                          className={`relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                                            isPicked
+                                              ? 'border-[#820000] ring-2 ring-[#820000]/30 scale-105'
+                                              : 'border-white hover:border-rose-300 opacity-85 hover:opacity-100'
+                                          }`}
+                                        >
+                                          <img
+                                            src={gUrl}
+                                            alt={`Galeri ${gIdx + 1}`}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>
@@ -3259,6 +3472,13 @@ export const InvitationDetailPage = ({
               ref={brideFileInputRef}
               accept="image/*"
               onChange={(e) => handleUploadSinglePhoto(e, 'bride')}
+              className="hidden"
+            />
+            <input
+              type="file"
+              ref={arRumFileInputRef}
+              accept="image/*"
+              onChange={(e) => handleUploadSinglePhoto(e, 'arrum')}
               className="hidden"
             />
 
@@ -3466,6 +3686,161 @@ export const InvitationDetailPage = ({
                 </div>
               </div>
             </div>
+
+            {/* Foto Khusus Kubah Surat Ar-Rum (Hanya untuk Tema Maroon Songket) */}
+            {isMaroonSongketTheme && (() => {
+              const rawArRum = String(settingsForm.fotoArRum || '').trim();
+              const isArRumHidden = rawArRum.toLowerCase() === 'none';
+              const isArRumCustom = Boolean(rawArRum) && !isArRumHidden;
+              const arRumPreview = isArRumHidden
+                ? ''
+                : rawArRum || fotoCover || '/images/defaults/couple-cover.jpg';
+
+              return (
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-rose-50/90 via-amber-50/40 to-slate-50 border border-[#820000]/20 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-xs font-bold text-[#550000] uppercase tracking-wider">
+                          Foto Kubah Bagian Surat Ar-Rum / Kutipan Ayat
+                        </h4>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#550000] text-[#FDE8CD]">
+                          Khusus Maroon Songket
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 mt-0.5">
+                        Tampil di bingkai kubah emas di atas inisial mempelai &amp; kutipan Q.S Ar-Rum : 21. Jika dikosongkan, otomatis mengikuti Foto Cover.
+                      </p>
+                    </div>
+
+                    <span
+                      className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
+                        isArRumHidden
+                          ? 'bg-slate-200 text-slate-700'
+                          : isArRumCustom
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-amber-100 text-amber-900 border border-amber-300'
+                      }`}
+                    >
+                      {isArRumHidden
+                        ? 'Tanpa Foto'
+                        : isArRumCustom
+                          ? 'Foto Custom Ar-Rum'
+                          : 'Mengikuti Foto Cover'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-start gap-4">
+                    <div className="w-36 aspect-[3/3.4] rounded-t-[80px] rounded-b-xl overflow-hidden border-2 border-[#D4AF6A] bg-slate-200 shadow-sm shrink-0 flex items-center justify-center mx-auto sm:mx-0">
+                      {isArRumHidden ? (
+                        <span className="text-[11px] font-medium text-slate-500 text-center px-2">
+                          Foto Disembunyikan
+                        </span>
+                      ) : (
+                        <img
+                          src={arRumPreview}
+                          alt="Preview Foto Surat Ar-Rum"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
+
+                    <div className="flex-1 w-full space-y-2.5">
+                      <Input
+                        placeholder="Upload foto khusus Ar-Rum atau tempel URL gambar..."
+                        value={isArRumHidden ? '' : settingsForm.fotoArRum || ''}
+                        onChange={(e) =>
+                          setSettingsForm((prev) => ({
+                            ...prev,
+                            fotoArRum: e.target.value,
+                          }))
+                        }
+                      />
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="text-xs border-[#550000]/35 text-[#550000] hover:bg-rose-50"
+                          isLoading={isUploadingArRum}
+                          leftIcon={Upload}
+                          onClick={() => arRumFileInputRef.current?.click()}
+                        >
+                          {isArRumCustom ? 'Ganti Foto Ar-Rum' : 'Upload Foto Ar-Rum'}
+                        </Button>
+
+                        {rawArRum && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs text-slate-600"
+                            onClick={() =>
+                              setSettingsForm((prev) => ({ ...prev, fotoArRum: '' }))
+                            }
+                          >
+                            Pakai Foto Cover
+                          </Button>
+                        )}
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="text-xs text-rose-700"
+                          onClick={() =>
+                            setSettingsForm((prev) => ({
+                              ...prev,
+                              fotoArRum: isArRumHidden ? '' : 'none',
+                            }))
+                          }
+                        >
+                          {isArRumHidden ? 'Tampilkan Foto' : 'Tanpa Foto'}
+                        </Button>
+                      </div>
+
+                      {galleryPhotos.length > 0 && (
+                        <div className="pt-1 space-y-1">
+                          <span className="block text-[10.5px] font-medium text-slate-500">
+                            Atau pilih cepat dari Galeri Prewedding:
+                          </span>
+                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                            {galleryPhotos.map((gUrl, gIdx) => {
+                              const isPicked = settingsForm.fotoArRum === gUrl;
+                              return (
+                                <button
+                                  key={`arrum-gal-${gUrl}-${gIdx}`}
+                                  type="button"
+                                  onClick={() =>
+                                    setSettingsForm((prev) => ({
+                                      ...prev,
+                                      fotoArRum: gUrl,
+                                    }))
+                                  }
+                                  title={`Pakai Foto Galeri #${gIdx + 1} untuk Surat Ar-Rum`}
+                                  className={`relative w-11 h-11 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                                    isPicked
+                                      ? 'border-[#820000] ring-2 ring-[#820000]/30 scale-105'
+                                      : 'border-white hover:border-rose-300 opacity-85 hover:opacity-100'
+                                  }`}
+                                >
+                                  <img
+                                    src={gUrl}
+                                    alt={`Galeri ${gIdx + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-2 text-[11px] text-slate-600">
               <FolderArchive className="w-4 h-4 text-slate-400 flex-shrink-0" />
@@ -4114,6 +4489,7 @@ export const InvitationDetailPage = ({
                 musicUrl: musicUrl,
                 musicTitle: musicTitle,
                 fotoCover: fotoCover,
+                fotoArRum: settingsForm.fotoArRum || undefined,
                 fotoWhatsapp: fotoWhatsapp || fotoCover,
                 fotoPria: fotoPria,
                 fotoWanita: fotoWanita,

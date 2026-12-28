@@ -299,6 +299,7 @@ export const useInvitationData = ({
         ? content.salamPenutup
         : "Wassalamu'alaikum Warahmatullahi Wabarakatuh",
     photoCover: content.fotoCover || DEFAULT_PHOTOS.cover,
+    photoArRum: content.fotoArRum || "",
     photoGroom: content.fotoPria || DEFAULT_PHOTOS.groom,
     photoBride: resolvedPhotoBride,
     photoClosing: content.fotoPenutup || "",

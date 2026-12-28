@@ -937,6 +937,12 @@ export const TemplatesPage = () => {
         ? ''
         : 'custom-builder';
   const isCustomBuilderActive = effectiveBaseLayout === 'custom-builder';
+  const isMaroonSongketStudio =
+    effectiveBaseLayout === 'maroon-songket' ||
+    effectiveBaseLayout === 'maharani-songket' ||
+    (!effectiveBaseLayout &&
+      (normalizedCodeLower === 'maroon-songket' ||
+        normalizedCodeLower === 'maharani-songket'));
 
   const currentCustomTheme = mergeCustomTheme(defaultContent.customTheme || {}, {});
 
@@ -3857,10 +3863,24 @@ export const TemplatesPage = () => {
                               fallback: '/images/defaults/bride.jpg',
                               placeholder: '/images/defaults/bride.jpg atau https://...',
                             },
+                            ...(isMaroonSongketStudio
+                              ? [
+                                  {
+                                    key: 'fotoArRum',
+                                    label: 'Foto Surat Ar-Rum Default (Khusus Maroon Songket)',
+                                    fallback:
+                                      defaultContent.fotoCover ||
+                                      '/images/defaults/couple-cover.jpg',
+                                    placeholder:
+                                      'URL foto kubah Ar-Rum, kosongkan (= Cover), atau none',
+                                  },
+                                ]
+                              : []),
                           ].map((slot) => {
                             const rawVal = String(defaultContent[slot.key] || '').trim();
+                            const isHiddenSlot = rawVal.toLowerCase() === 'none';
                             const isCustom = Boolean(rawVal);
-                            const previewSrc = rawVal || slot.fallback;
+                            const previewSrc = isHiddenSlot ? '' : rawVal || slot.fallback;
                             const isUploadingThis = uploadingDefaultPhotoKey === slot.key;
 
                             return (
@@ -3868,12 +3888,18 @@ export const TemplatesPage = () => {
                                 key={slot.key}
                                 className="p-2.5 bg-white border border-slate-200 rounded-lg flex items-start gap-2.5"
                               >
-                                <div className="w-12 h-14 rounded-md overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                                  <img
-                                    src={previewSrc}
-                                    alt={slot.label}
-                                    className="w-full h-full object-cover"
-                                  />
+                                <div className="w-12 h-14 rounded-md overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
+                                  {isHiddenSlot ? (
+                                    <span className="text-[9px] font-semibold text-slate-400">
+                                      Off
+                                    </span>
+                                  ) : (
+                                    <img
+                                      src={previewSrc}
+                                      alt={slot.label}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  )}
                                 </div>
                                 <div className="flex-1 min-w-0 space-y-1.5">
                                   <div className="flex items-center justify-between gap-1.5">

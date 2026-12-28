@@ -625,11 +625,28 @@ export const MaroonSongketTheme = (props) => {
   const quoteBody = d.kutipanPembuka?.trim() ? d.kutipanPembuka : DEFAULT_AR_RUM;
   const quoteSource = d.ayatQuote || 'Q.S Ar-Rum : 21';
 
+  const rawArRumPhoto = String(d.photoArRum || '').trim();
+  const hideArRumPhoto = rawArRumPhoto.toLowerCase() === 'none';
+  const arRumPhotoSrc = hideArRumPhoto ? '' : rawArRumPhoto || d.photoCover;
+
   const storiesToRender = useMemo(() => {
-    const raw = invitation?.content_json?.kisah;
+    if (d.showLoveStory === false) return [];
+    const raw =
+      invitation?.content_json?.kisah ??
+      invitation?.template?.default_content_json?.kisah;
     if (Array.isArray(raw) && raw.length > 0) return raw;
+    if (
+      Array.isArray(invitation?.content_json?.kisah) &&
+      invitation.content_json.kisah.length === 0
+    ) {
+      return [];
+    }
     return DEFAULT_MAROON_STORIES;
-  }, [invitation?.content_json?.kisah]);
+  }, [
+    d.showLoveStory,
+    invitation?.content_json?.kisah,
+    invitation?.template?.default_content_json?.kisah,
+  ]);
 
   const featuredGalleryCount = (d.gallery || []).length >= 6 ? 3 : 2;
   const featuredGallery = useMemo(
@@ -1278,29 +1295,38 @@ export const MaroonSongketTheme = (props) => {
                     className="absolute top-[52%] right-5 z-30 opacity-85"
                   />
 
-                  {/* Top Arch Couple Image */}
-                  <div className="relative aspect-[3/3.4] w-full overflow-hidden border-b-[3px] border-[#D4AF6A]/70">
-                    <img
-                      src={d.photoCover}
-                      alt={d.displayTitle}
-                      data-ms-parallax="-0.08"
-                      className="w-full h-full object-cover object-center scale-[1.06]"
-                    />
-                    <div
-                      className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
-                      style={{
-                        background:
-                          'linear-gradient(180deg, transparent 0%, rgba(251, 243, 240, 0.94) 100%)',
-                      }}
-                    />
-                  </div>
+                  {/* Top Arch Couple Image (Customizable via fotoArRum or hidden when 'none') */}
+                  {!hideArRumPhoto && arRumPhotoSrc && (
+                    <div className="relative aspect-[3/3.4] w-full overflow-hidden border-b-[3px] border-[#D4AF6A]/70">
+                      <img
+                        data-ms-arrum-photo="true"
+                        src={arRumPhotoSrc}
+                        alt={d.displayTitle}
+                        data-ms-parallax="-0.08"
+                        className="w-full h-full object-cover object-center scale-[1.06]"
+                      />
+                      <div
+                        className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
+                        style={{
+                          background:
+                            'linear-gradient(180deg, transparent 0%, rgba(251, 243, 240, 0.94) 100%)',
+                        }}
+                      />
+                    </div>
+                  )}
 
                   {/* Staggered Initials Monogram & Quote */}
-                  <div className="relative px-6 pt-4 pb-16 text-center">
+                  <div
+                    className={`relative px-6 ${
+                      hideArRumPhoto ? 'pt-12' : 'pt-4'
+                    } pb-16 text-center`}
+                  >
                     {d.showSecondPerson !== false ? (
                       <div className="relative flex items-center justify-center gap-3 mb-5">
                         <span
-                          className="-mt-5 text-[70px] font-medium text-[#550000] leading-none"
+                          className={`${
+                            hideArRumPhoto ? '' : '-mt-5'
+                          } text-[70px] font-medium text-[#550000] leading-none`}
                           style={{ fontFamily: FONT_DISPLAY }}
                         >
                           {groomInitial}
@@ -1874,8 +1900,13 @@ export const MaroonSongketTheme = (props) => {
                   />
 
                   {storiesToRender.map((story, idx) => {
-                    const storyImg =
-                      story.image || d.gallery?.[idx % (d.gallery?.length || 1)] || d.photoCover;
+                    const rawStoryImg = String(story.image ?? story.foto ?? '').trim();
+                    const hideStoryImg = rawStoryImg.toLowerCase() === 'none';
+                    const storyImg = hideStoryImg
+                      ? ''
+                      : rawStoryImg ||
+                        d.gallery?.[idx % (d.gallery?.length || 1)] ||
+                        d.photoCover;
                     return (
                       <Reveal key={idx} variant="fade-left" delay={idx * 90} className="relative">
                         {/* Heart Marker on Spine */}
@@ -1897,6 +1928,7 @@ export const MaroonSongketTheme = (props) => {
                           {storyImg && (
                             <div className="aspect-[16/10] w-full rounded-[9px] overflow-hidden mb-3.5 bg-stone-200">
                               <img
+                                data-ms-story-photo={idx}
                                 src={storyImg}
                                 alt={story.judul}
                                 loading="lazy"

@@ -1238,6 +1238,113 @@ describe("Custom Template Builder Suite", () => {
         /data-motion-section="closing"[^>]*data-motion-direction="up"/,
       );
     });
+
+    it("supports custom fotoArRum and custom per-story images (plus 'none' hide mode) in MaroonSongketTheme", () => {
+      const customInv = makeInvitation({
+        templateCode: "maroon-songket",
+        baseLayout: "maroon-songket",
+        contentOverrides: {
+          fotoCover: "/uploads/demo/cover-utama.jpg",
+          fotoArRum: "/uploads/demo/foto-khusus-arrum.jpg",
+          galeri: ["/uploads/demo/galeri-1.jpg", "/uploads/demo/galeri-2.jpg"],
+          kisah: [
+            {
+              tahun: "2022",
+              judul: "Pertemuan Kampus",
+              cerita: "Bertemu di kampus.",
+              image: "/uploads/demo/kisah-custom-1.jpg",
+            },
+            {
+              tahun: "2024",
+              judul: "Momen Tanpa Foto",
+              cerita: "Cerita tanpa gambar.",
+              image: "none",
+            },
+            {
+              tahun: "2026",
+              judul: "Momen Otomatis Galeri",
+              cerita: "Mengambil otomatis dari galeri.",
+              image: "",
+            },
+          ],
+        },
+      });
+
+      const coverHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: customInv },
+            React.createElement(MaroonSongketTheme, {
+              invitation: customInv,
+              defaultOpened: false,
+            }),
+          ),
+        ),
+      );
+      // Opening cover still uses fotoCover while Section 2 uses fotoArRum
+      assert.match(coverHtml, /src="\/uploads\/demo\/cover-utama\.jpg"/);
+      assert.match(
+        coverHtml,
+        /data-ms-arrum-photo="true"[^>]*src="\/uploads\/demo\/foto-khusus-arrum\.jpg"/,
+      );
+
+      const openedHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: customInv },
+            React.createElement(MaroonSongketTheme, {
+              invitation: customInv,
+              defaultOpened: true,
+            }),
+          ),
+        ),
+      );
+
+      assert.match(
+        openedHtml,
+        /data-ms-arrum-photo="true"[^>]*src="\/uploads\/demo\/foto-khusus-arrum\.jpg"/,
+      );
+      assert.match(
+        openedHtml,
+        /data-ms-story-photo="0"[^>]*src="\/uploads\/demo\/kisah-custom-1\.jpg"/,
+      );
+      assert.doesNotMatch(openedHtml, /data-ms-story-photo="1"/);
+      assert.match(
+        openedHtml,
+        /data-ms-story-photo="2"[^>]*src="\/uploads\/demo\/galeri-1\.jpg"/,
+      );
+
+      // Setting fotoArRum: 'none' hides the top arch photo cleanly while keeping Q.S Ar-Rum quote
+      const hiddenArRumInv = makeInvitation({
+        templateCode: "maroon-songket",
+        baseLayout: "maroon-songket",
+        contentOverrides: {
+          fotoArRum: "none",
+        },
+      });
+      const hiddenArRumHtml = ReactDOMServer.renderToStaticMarkup(
+        React.createElement(
+          ToastProvider,
+          null,
+          React.createElement(
+            InvitationMotionProvider,
+            { invitation: hiddenArRumInv },
+            React.createElement(MaroonSongketTheme, {
+              invitation: hiddenArRumInv,
+              defaultOpened: true,
+            }),
+          ),
+        ),
+      );
+      assert.doesNotMatch(hiddenArRumHtml, /data-ms-arrum-photo="true"/);
+      assert.match(hiddenArRumHtml, /Ar-Rum/i);
+    });
   });
 
   describe("9. Full-Screen Fast-Scan QR Check-In Across All Templates", () => {
